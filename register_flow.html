@@ -1,0 +1,2697 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IMS REGISTER Flow — Wireshark-Based Reference</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f1ea;
+        --paper: #fbf9f4;
+        --ink: #1a1a1a;
+        --muted: #5a5147;
+        --rule: #1a1a1a;
+        --accent: #b91c1c;
+        --accent2: #1e40af;
+        --accent3: #15803d;
+        --accent4: #b45309;
+        --ue: #1e40af;
+        --pcscf: #b45309;
+        --icscf: #0e7490;
+        --scscf: #7c2d12;
+        --hss: #5b21b6;
+        --tas: #be185d;
+        --ipsmgw: #15803d;
+        --grid: rgba(26, 26, 26, 0.06);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.6;
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 24px 24px;
+      }
+      .page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 48px 32px;
+        background: var(--paper);
+        min-height: 100vh;
+        border-left: 1px solid var(--rule);
+        border-right: 1px solid var(--rule);
+        position: relative;
+      }
+      .page::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: var(--ink);
+      }
+
+      /* ===== Header ===== */
+      .doc-header {
+        border-bottom: 2px solid var(--ink);
+        padding-bottom: 24px;
+        margin-bottom: 40px;
+      }
+      .doc-meta {
+        display: flex;
+        justify-content: space-between;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-family: "Fraunces", serif;
+        font-size: 54px;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        font-weight: 800;
+        margin-bottom: 12px;
+      }
+      h1 .accent {
+        color: var(--accent);
+        font-style: italic;
+      }
+      .subtitle {
+        font-family: "Fraunces", serif;
+        font-size: 20px;
+        color: var(--muted);
+        font-style: italic;
+        font-weight: 400;
+        max-width: 820px;
+      }
+
+      /* ===== Section headers ===== */
+      h2 {
+        font-family: "Fraunces", serif;
+        font-size: 34px;
+        font-weight: 600;
+        margin: 64px 0 8px;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+      }
+      h2 .num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+        color: var(--accent);
+        font-weight: 500;
+        letter-spacing: 0.1em;
+      }
+      h3 {
+        font-family: "Fraunces", serif;
+        font-size: 22px;
+        font-weight: 600;
+        margin: 32px 0 8px;
+        color: var(--ink);
+      }
+      h4 {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 24px 0 10px;
+      }
+
+      p {
+        margin-bottom: 12px;
+        max-width: 80ch;
+      }
+      .lead {
+        font-size: 17px;
+        color: var(--ink);
+      }
+      strong {
+        font-weight: 600;
+        color: var(--ink);
+      }
+      code,
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.92em;
+        background: rgba(26, 26, 26, 0.06);
+        padding: 1px 6px;
+        border-radius: 3px;
+        color: var(--accent);
+      }
+      .uri {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.85em;
+        color: var(--accent2);
+        background: rgba(30, 64, 175, 0.08);
+        padding: 1px 6px;
+        border-radius: 3px;
+      }
+
+      /* ===== TL;DR card ===== */
+      .tldr {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 28px 32px;
+        margin: 24px 0 40px;
+        border-radius: 2px;
+        position: relative;
+        overflow: hidden;
+      }
+      .tldr::before {
+        content: "TL;DR";
+        position: absolute;
+        top: 14px;
+        right: 20px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        opacity: 0.4;
+      }
+      .tldr p {
+        color: var(--paper);
+        max-width: none;
+      }
+      .tldr p:last-child {
+        margin-bottom: 0;
+      }
+      .tldr .accent {
+        color: #fbbf24;
+      }
+
+      /* ===== Legend ===== */
+      .legend {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+        margin: 24px 0 32px;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        background: var(--paper);
+        border: 1px solid rgba(26, 26, 26, 0.15);
+        border-radius: 2px;
+      }
+      .legend-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .legend-text {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+      }
+
+      /* ===== Diagram ===== */
+      .diagram-wrap {
+        background: var(--paper);
+        border: 1px solid var(--ink);
+        padding: 28px 16px;
+        margin: 24px 0 40px;
+        overflow-x: auto;
+        border-radius: 2px;
+        box-shadow: 6px 6px 0 var(--ink);
+      }
+      .diagram-wrap svg {
+        display: block;
+        margin: 0 auto;
+        max-width: 100%;
+        height: auto;
+      }
+      .diagram-title {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      /* ===== Phase blocks ===== */
+      .phase {
+        margin: 40px 0;
+        border-left: 4px solid var(--accent);
+        padding-left: 24px;
+        position: relative;
+      }
+      .phase[data-color="blue"] {
+        border-color: var(--accent2);
+      }
+      .phase[data-color="green"] {
+        border-color: var(--accent3);
+      }
+      .phase[data-color="amber"] {
+        border-color: var(--accent4);
+      }
+      .phase[data-color="purple"] {
+        border-color: #7c3aed;
+      }
+      .phase[data-color="pink"] {
+        border-color: #be185d;
+      }
+      .phase-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .phase[data-color="blue"] .phase-tag {
+        color: var(--accent2);
+      }
+      .phase[data-color="green"] .phase-tag {
+        color: var(--accent3);
+      }
+      .phase[data-color="amber"] .phase-tag {
+        color: var(--accent4);
+      }
+      .phase[data-color="purple"] .phase-tag {
+        color: #7c3aed;
+      }
+      .phase[data-color="pink"] .phase-tag {
+        color: #be185d;
+      }
+
+      /* ===== Step list ===== */
+      .steps {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+        margin: 16px 0;
+      }
+      .steps li {
+        counter-increment: step;
+        margin: 12px 0;
+        padding-left: 42px;
+        position: relative;
+      }
+      .steps li::before {
+        content: counter(step, decimal-leading-zero);
+        position: absolute;
+        left: 0;
+        top: 1px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--accent);
+        background: rgba(185, 28, 28, 0.08);
+        padding: 3px 8px;
+        border-radius: 2px;
+        letter-spacing: 0.05em;
+      }
+      .steps li .arrow {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--muted);
+        font-size: 0.9em;
+        margin: 0 4px;
+      }
+
+      /* ===== Compare table ===== */
+      .compare {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0 32px;
+        font-size: 14px;
+      }
+      .compare th {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 10px 14px;
+        text-align: left;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 500;
+      }
+      .compare td {
+        padding: 14px;
+        border-bottom: 1px solid rgba(26, 26, 26, 0.12);
+        vertical-align: top;
+      }
+      .compare tr:last-child td {
+        border-bottom: none;
+      }
+      .compare td:first-child {
+        font-weight: 600;
+        width: 22%;
+      }
+      .compare .doc-cell {
+        background: rgba(180, 83, 9, 0.06);
+      }
+      .compare .actual-cell {
+        background: rgba(21, 128, 61, 0.06);
+      }
+
+      /* ===== Debug card ===== */
+      .debug-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        margin: 24px 0;
+      }
+      .debug-card {
+        background: var(--paper);
+        border: 1px solid var(--ink);
+        padding: 18px;
+        border-radius: 2px;
+        position: relative;
+      }
+      .debug-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 40px;
+        height: 3px;
+        background: var(--accent);
+      }
+      .debug-card h4 {
+        margin-top: 0;
+      }
+      .debug-card ul {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0 0;
+      }
+      .debug-card li {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        line-height: 1.7;
+        padding: 4px 0;
+        border-bottom: 1px dashed rgba(26, 26, 26, 0.1);
+      }
+      .debug-card li:last-child {
+        border: none;
+      }
+      .debug-card li .label {
+        color: var(--muted);
+        display: inline-block;
+        min-width: 88px;
+      }
+
+      /* ===== Pull quote ===== */
+      .pullquote {
+        font-family: "Fraunces", serif;
+        font-style: italic;
+        font-size: 22px;
+        line-height: 1.4;
+        border-top: 1px solid var(--ink);
+        border-bottom: 1px solid var(--ink);
+        padding: 24px 0;
+        margin: 32px 0;
+        color: var(--ink);
+      }
+      .pullquote::before {
+        content: "❝ ";
+        color: var(--accent);
+        font-size: 32px;
+        font-style: normal;
+        font-family: "Fraunces", serif;
+      }
+
+      /* ===== Diameter table ===== */
+      .diam-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin: 16px 0;
+        font-family: "JetBrains Mono", monospace;
+      }
+      .diam-table th {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 9px 12px;
+        text-align: left;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 500;
+      }
+      .diam-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(26, 26, 26, 0.1);
+        vertical-align: top;
+      }
+      .diam-table tr:last-child td {
+        border-bottom: none;
+      }
+      .diam-table .cx {
+        color: var(--scscf);
+        font-weight: 700;
+      }
+      .diam-table .sh {
+        color: var(--tas);
+        font-weight: 700;
+      }
+
+      /* ===== Footer ===== */
+      footer {
+        margin-top: 80px;
+        border-top: 2px solid var(--ink);
+        padding-top: 24px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+        text-align: center;
+      }
+
+      /* ===== Print ===== */
+      @media print {
+        body {
+          background: white;
+        }
+        .page {
+          box-shadow: none;
+          border: none;
+          max-width: none;
+        }
+        .diagram-wrap {
+          box-shadow: none;
+          page-break-inside: avoid;
+        }
+        .phase {
+          page-break-inside: avoid;
+        }
+      }
+
+      @media (max-width: 740px) {
+        .page {
+          padding: 24px 16px;
+        }
+        h1 {
+          font-size: 36px;
+        }
+        h2 {
+          font-size: 26px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="doc-header">
+        <div class="doc-meta">
+          <span> IMS · Reference Document</span>
+          <span>Wireshark-Verified · UE Initial REGISTER</span>
+        </div>
+        <h1>IMS REGISTER Flow</h1>
+        <!-- <p class="subtitle">Yeh document P-CSCF aur S-CSCF/I-CSCF/TAS ke Wireshark captures se directly derive kiya gaya hai. Pura flow — UE ka pehla REGISTER se lekar third-party REGISTER, Sh interactions, aur reg-event NOTIFY tak. Real packets, real Diameter commands.</p> -->
+      </header>
+
+      <h2><span class="num">[01]</span> Nodes &amp; Architecture</h2>
+
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-dot" style="background: var(--ue)"></span
+          ><span class="legend-text">UE</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background: var(--pcscf)"></span
+          ><span class="legend-text">P-CSCF</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background: var(--icscf)"></span
+          ><span class="legend-text">I-CSCF</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background: var(--scscf)"></span
+          ><span class="legend-text">S-CSCF</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background: var(--hss)"></span
+          ><span class="legend-text">HSS (via DRA)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background: var(--tas)"></span
+          ><span class="legend-text">TAS</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background: var(--ipsmgw)"></span
+          ><span class="legend-text">IPSMGW</span>
+        </div>
+      </div>
+
+      <h4>Diameter Command Codes &amp; Application IDs</h4>
+      <table class="diam-table">
+        <thead>
+          <tr>
+            <th>Cmd</th>
+            <th>Name</th>
+            
+            <th>Interface</th>
+            <th>Direction</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cx">300</td>
+            <td>UAR / UAA</td>
+            <td class="cx">Cx</td>
+            <td>I-CSCF ↔ HSS</td>
+            <td>User Authorization — find assigned S-CSCF</td>
+          </tr>
+          <tr>
+            <td class="cx">303</td>
+            <td>MAR / MAA</td>
+            <td class="cx">Cx</td>
+            <td>S-CSCF ↔ HSS</td>
+            <td>Multimedia Auth — get AKA vector (RAND, AUTN, IK, CK)</td>
+          </tr>
+          <tr>
+            <td class="cx">301</td>
+            <td>SAR / SAA</td>
+            <td class="cx">Cx</td>
+            <td>S-CSCF ↔ HSS</td>
+            <td>Server Assignment — register user, download iFC</td>
+          </tr>
+          <tr>
+            <td class="sh">306</td>
+            <td>UDR / UDA</td>
+            <td class="sh">Sh</td>
+            <td>TAS ↔ HSS</td>
+            <td>User Data Request — pull MMTel settings</td>
+          </tr>
+          <tr>
+            <td class="sh">307</td>
+            <td>PUR / PUA</td>
+            <td class="sh">Sh</td>
+            <td>TAS ↔ HSS</td>
+            <td>Profile Update — register AS with HSS</td>
+          </tr>
+          <tr>
+            <td class="sh">308</td>
+            <td>SNR / SNA</td>
+            <td class="sh">Sh</td>
+            <td>TAS ↔ HSS</td>
+            <td>Subscribe Notification — listen for profile changes</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">[02]</span> Complete REGISTER Sequence</h2>
+      <div class="diagram-title">
+        Figure — End-to-end REGISTER flow with Cx/Sh interactions
+        (Wireshark-derived). Time flows top → bottom.
+      </div>
+
+      <div class="diagram-wrap">
+        <svg
+          viewBox="0 0 1240 2280"
+          xmlns="http://www.w3.org/2000/svg"
+          font-family="'JetBrains Mono',monospace"
+        >
+          <defs>
+            <marker
+              id="arrow"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a1a1a" />
+            </marker>
+            <marker
+              id="arrow-red"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+            </marker>
+            <marker
+              id="arrow-blue"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#1e40af" />
+            </marker>
+            <marker
+              id="arrow-green"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803d" />
+            </marker>
+            <marker
+              id="arrow-purple"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b21b6" />
+            </marker>
+            <marker
+              id="arrow-pink"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#be185d" />
+            </marker>
+          </defs>
+
+          <!-- Lifeline labels (column headers) -->
+          <g font-size="12" font-weight="700">
+            <rect x="20" y="20" width="115" height="40" rx="2" fill="#1e40af" />
+            <text x="77.5" y="45" text-anchor="middle" fill="#fff">UE</text>
+            <rect
+              x="160"
+              y="20"
+              width="115"
+              height="40"
+              rx="2"
+              fill="#b45309"
+            />
+            <text x="217.5" y="45" text-anchor="middle" fill="#fff">
+              P-CSCF
+            </text>
+            <rect
+              x="300"
+              y="20"
+              width="115"
+              height="40"
+              rx="2"
+              fill="#0e7490"
+            />
+            <text x="357.5" y="45" text-anchor="middle" fill="#fff">
+              I-CSCF
+            </text>
+            <rect
+              x="440"
+              y="20"
+              width="115"
+              height="40"
+              rx="2"
+              fill="#7c2d12"
+            />
+            <text x="497.5" y="45" text-anchor="middle" fill="#fff">
+              S-CSCF
+            </text>
+            <rect
+              x="580"
+              y="20"
+              width="115"
+              height="40"
+              rx="2"
+              fill="#5b21b6"
+            />
+            <text x="637.5" y="45" text-anchor="middle" fill="#fff">HSS</text>
+            <rect
+              x="780"
+              y="20"
+              width="115"
+              height="40"
+              rx="2"
+              fill="#be185d"
+            />
+            <text x="837.5" y="45" text-anchor="middle" fill="#fff">TAS</text>
+            <rect
+              x="920"
+              y="20"
+              width="115"
+              height="40"
+              rx="2"
+              fill="#15803d"
+            />
+            <text x="977.5" y="45" text-anchor="middle" fill="#fff">
+              IPSMGW
+            </text>
+          </g>
+
+          <!-- Lifelines (vertical) -->
+          <g
+            stroke="#1a1a1a"
+            stroke-width="1"
+            stroke-dasharray="3,3"
+            opacity="0.4"
+          >
+            <line x1="77.5" y1="60" x2="77.5" y2="2260" />
+            <line x1="217.5" y1="60" x2="217.5" y2="2260" />
+            <line x1="357.5" y1="60" x2="357.5" y2="2260" />
+            <line x1="497.5" y1="60" x2="497.5" y2="2260" />
+            <line x1="637.5" y1="60" x2="637.5" y2="2260" />
+            <line x1="837.5" y1="60" x2="837.5" y2="2260" />
+            <line x1="977.5" y1="60" x2="977.5" y2="2260" />
+          </g>
+
+          <!-- ============ PHASE 0 ============ -->
+          <g>
+            <rect
+              x="20"
+              y="80"
+              width="1015"
+              height="50"
+              fill="#fef3c7"
+              stroke="#b45309"
+              stroke-width="1.5"
+              rx="2"
+            />
+            <text
+              x="40"
+              y="103"
+              font-size="11"
+              font-weight="700"
+              fill="#b45309"
+              letter-spacing="2"
+            >
+              PHASE 0 — PRE-REGISTRATION SETUP
+            </text>
+            <text x="40" y="121" font-size="12" fill="#1a1a1a">
+              UE LTE attach complete · P-CSCF address acquired via PCO/DHCP ·
+              P-CSCF discovery done · DNS NAPTR for
+              ims.mnc053.mcc404.3gppnetwork.org resolved
+            </text>
+          </g>
+
+          <!-- ============ PHASE 1 ============ -->
+          <g>
+            <rect
+              x="20"
+              y="155"
+              width="1015"
+              height="32"
+              fill="#fee2e2"
+              stroke="#b91c1c"
+              stroke-width="1.5"
+              rx="2"
+            />
+            <text
+              x="40"
+              y="176"
+              font-size="11"
+              font-weight="700"
+              fill="#b91c1c"
+              letter-spacing="2"
+            >
+              PHASE 1 — FIRST REGISTER (NO CREDENTIALS) · AUTH CHALLENGE FETCH
+            </text>
+          </g>
+
+          <!-- REGISTER 1: UE → P-CSCF -->
+          <g font-size="11">
+            <line
+              x1="77.5"
+              y1="215"
+              x2="215"
+              y2="215"
+              stroke="#b91c1c"
+              stroke-width="2"
+              marker-end="url(#arrow-red)"
+            />
+            <text
+              x="146"
+              y="208"
+              text-anchor="middle"
+              fill="#b91c1c"
+              font-weight="700"
+            >
+              REGISTER
+            </text>
+            <text
+              x="146"
+              y="226"
+              text-anchor="middle"
+              fill="#7f1d1d"
+              font-style="italic"
+              font-size="9"
+            >
+              [no Authorization · response=""]
+            </text>
+          </g>
+
+          <!-- REGISTER: P-CSCF → I-CSCF -->
+          <g font-size="11">
+            <line
+              x1="217.5"
+              y1="252"
+              x2="355"
+              y2="252"
+              stroke="#b91c1c"
+              stroke-width="2"
+              marker-end="url(#arrow-red)"
+            />
+            <text
+              x="286"
+              y="244"
+              text-anchor="middle"
+              fill="#b91c1c"
+              font-weight="700"
+            >
+              REGISTER
+            </text>
+            <text
+              x="286"
+              y="262"
+              text-anchor="middle"
+              fill="#7f1d1d"
+              font-style="italic"
+              font-size="9"
+            >
+              [+ Path · Via P-CSCF]
+            </text>
+          </g>
+
+          <!-- I-CSCF → UE 100 Trying -->
+          <g font-size="10">
+            <line
+              x1="355"
+              y1="288"
+              x2="80"
+              y2="288"
+              stroke="#1a1a1a"
+              stroke-width="1.5"
+              marker-end="url(#arrow)"
+            />
+            <text x="200" y="281" text-anchor="middle">100 Trying</text>
+          </g>
+
+          <!-- I-CSCF → HSS: UAR (Cx) -->
+          <g font-size="11">
+            <line
+              x1="357.5"
+              y1="325"
+              x2="635"
+              y2="325"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="496"
+              y="317"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              Diameter UAR (Cmd 300, Cx)
+            </text>
+            <text
+              x="496"
+              y="336"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [Public-Identity, Visited-Network, App-ID 16777216]
+            </text>
+          </g>
+
+          <!-- HSS → I-CSCF: UAA -->
+          <g font-size="11">
+            <line
+              x1="635"
+              y1="362"
+              x2="360"
+              y2="362"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="496"
+              y="355"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              UAA
+            </text>
+            <text
+              x="496"
+              y="373"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [Server-Capabilities · S-CSCF candidate name]
+            </text>
+          </g>
+
+          <!-- I-CSCF → S-CSCF: REGISTER -->
+          <g font-size="11">
+            <line
+              x1="357.5"
+              y1="402"
+              x2="495"
+              y2="402"
+              stroke="#b91c1c"
+              stroke-width="2"
+              marker-end="url(#arrow-red)"
+            />
+            <text
+              x="426"
+              y="395"
+              text-anchor="middle"
+              fill="#b91c1c"
+              font-weight="700"
+            >
+              REGISTER
+            </text>
+          </g>
+
+          <!-- S-CSCF → I-CSCF 100 Trying -->
+          <g font-size="10">
+            <line
+              x1="495"
+              y1="430"
+              x2="360"
+              y2="430"
+              stroke="#1a1a1a"
+              stroke-width="1.5"
+              marker-end="url(#arrow)"
+            />
+            <text x="426" y="423" text-anchor="middle">100 Trying</text>
+          </g>
+
+          <!-- S-CSCF → HSS: MAR -->
+          <g font-size="11">
+            <line
+              x1="497.5"
+              y1="465"
+              x2="635"
+              y2="465"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="566"
+              y="458"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              MAR (Cmd 303, Cx)
+            </text>
+            <text
+              x="566"
+              y="476"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [get AKA auth vector]
+            </text>
+          </g>
+
+          <!-- HSS → S-CSCF: MAA -->
+          <g font-size="11">
+            <line
+              x1="635"
+              y1="502"
+              x2="500"
+              y2="502"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="566"
+              y="495"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              MAA
+            </text>
+            <text
+              x="566"
+              y="513"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [RAND, AUTN, XRES, CK, IK]
+            </text>
+          </g>
+
+          <!-- S-CSCF → I-CSCF → P-CSCF → UE: 401 Unauthorized -->
+          <g font-size="11">
+            <line
+              x1="495"
+              y1="546"
+              x2="80"
+              y2="546"
+              stroke="#b91c1c"
+              stroke-width="2.5"
+              marker-end="url(#arrow-red)"
+            />
+            <text
+              x="287"
+              y="539"
+              text-anchor="middle"
+              fill="#b91c1c"
+              font-weight="700"
+            >
+              401 Unauthorized (cascaded back)
+            </text>
+            <text
+              x="287"
+              y="558"
+              text-anchor="middle"
+              fill="#7f1d1d"
+              font-style="italic"
+              font-size="9"
+            >
+              WWW-Authenticate: Digest realm, nonce, algorithm=AKAv1-MD5,
+              ck=..., ik=...
+            </text>
+          </g>
+
+          <!-- Phase 1 Note -->
+          <g>
+            <rect
+              x="80"
+              y="582"
+              width="950"
+              height="32"
+              fill="#fef9c3"
+              stroke="#b45309"
+              stroke-width="1"
+              stroke-dasharray="3,2"
+              rx="2"
+            />
+            <text
+              x="555"
+              y="602"
+              text-anchor="middle"
+              font-size="10"
+              font-style="italic"
+              fill="#7c2d12"
+            >
+              ⚠ Yeh 401 expected hai — failure nahi. UE ko nonce + ck + ik
+              chahiye next REGISTER ke liye. AKA authentication ka core
+              mechanism hai.
+            </text>
+          </g>
+
+          <!-- ============ PHASE 2 ============ -->
+          <g>
+            <rect
+              x="20"
+              y="635"
+              width="1015"
+              height="32"
+              fill="#dcfce7"
+              stroke="#15803d"
+              stroke-width="1.5"
+              rx="2"
+            />
+            <text
+              x="40"
+              y="656"
+              font-size="11"
+              font-weight="700"
+              fill="#15803d"
+              letter-spacing="2"
+            >
+              PHASE 2 — SECOND REGISTER (WITH CREDENTIALS) · SUCCESSFUL
+              AUTHENTICATION
+            </text>
+          </g>
+
+          <!-- REGISTER 2: UE → P-CSCF -->
+          <g font-size="11">
+            <line
+              x1="77.5"
+              y1="697"
+              x2="215"
+              y2="697"
+              stroke="#15803d"
+              stroke-width="2"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="146"
+              y="690"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              REGISTER
+            </text>
+            <text
+              x="146"
+              y="708"
+              text-anchor="middle"
+              fill="#166534"
+              font-style="italic"
+              font-size="9"
+            >
+              [Authorization: response computed]
+            </text>
+          </g>
+
+          <!-- P-CSCF → I-CSCF: REGISTER -->
+          <g font-size="11">
+            <line
+              x1="217.5"
+              y1="734"
+              x2="355"
+              y2="734"
+              stroke="#15803d"
+              stroke-width="2"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="286"
+              y="727"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              REGISTER
+            </text>
+            <text
+              x="286"
+              y="745"
+              text-anchor="middle"
+              fill="#166534"
+              font-style="italic"
+              font-size="9"
+            >
+              [integrity-protected=yes]
+            </text>
+          </g>
+
+          <!-- I-CSCF → 100 Trying back -->
+          <g font-size="10">
+            <line
+              x1="355"
+              y1="772"
+              x2="80"
+              y2="772"
+              stroke="#1a1a1a"
+              stroke-width="1.5"
+              marker-end="url(#arrow)"
+            />
+            <text x="200" y="765" text-anchor="middle">100 Trying</text>
+          </g>
+
+          <!-- I-CSCF → HSS: UAR (again) -->
+          <g font-size="11">
+            <line
+              x1="357.5"
+              y1="810"
+              x2="635"
+              y2="810"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="496"
+              y="803"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              UAR (Cmd 300, Cx) · 2nd time
+            </text>
+          </g>
+
+          <!-- HSS → I-CSCF: UAA -->
+          <g font-size="11">
+            <line
+              x1="635"
+              y1="838"
+              x2="360"
+              y2="838"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="496"
+              y="831"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              UAA · same S-CSCF returned
+            </text>
+          </g>
+
+          <!-- I-CSCF → S-CSCF: REGISTER -->
+          <g font-size="11">
+            <line
+              x1="357.5"
+              y1="876"
+              x2="495"
+              y2="876"
+              stroke="#15803d"
+              stroke-width="2"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="426"
+              y="869"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              REGISTER
+            </text>
+          </g>
+
+          <!-- S-CSCF → HSS: SAR -->
+          <g font-size="11">
+            <line
+              x1="497.5"
+              y1="912"
+              x2="635"
+              y2="912"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="566"
+              y="905"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              SAR (Cmd 301, Cx)
+            </text>
+            <text
+              x="566"
+              y="924"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [Server-Assignment-Type: REGISTRATION]
+            </text>
+          </g>
+
+          <!-- HSS → S-CSCF: SAA -->
+          <g font-size="11">
+            <line
+              x1="635"
+              y1="950"
+              x2="500"
+              y2="950"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="566"
+              y="943"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              SAA · User-Profile XML + iFC
+            </text>
+            <text
+              x="566"
+              y="962"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [contains TAS, IPSMGW trigger points]
+            </text>
+          </g>
+
+          <!-- 200 OK cascade back -->
+          <g font-size="11">
+            <line
+              x1="495"
+              y1="996"
+              x2="80"
+              y2="996"
+              stroke="#15803d"
+              stroke-width="2.5"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="287"
+              y="989"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              200 OK (REGISTER) — cascaded back to UE
+            </text>
+            <text
+              x="287"
+              y="1008"
+              text-anchor="middle"
+              fill="#166534"
+              font-style="italic"
+              font-size="9"
+            >
+              [Service-Route, P-Associated-URI, expires=600000]
+            </text>
+          </g>
+
+          <!-- Reg State note -->
+          <g>
+            <rect
+              x="80"
+              y="1030"
+              width="950"
+              height="32"
+              fill="#dcfce7"
+              stroke="#15803d"
+              stroke-width="1"
+              stroke-dasharray="3,2"
+              rx="2"
+            />
+            <text
+              x="555"
+              y="1050"
+              text-anchor="middle"
+              font-size="10"
+              font-style="italic"
+              fill="#166534"
+            >
+              ✓ UE registered · S-CSCF assigned · User profile aur iFC loaded.
+              Ab third-party REGISTERs trigger honge.
+            </text>
+          </g>
+
+          <!-- ============ PHASE 3 ============ -->
+          <g>
+            <rect
+              x="20"
+              y="1083"
+              width="1015"
+              height="32"
+              fill="#fce7f3"
+              stroke="#be185d"
+              stroke-width="1.5"
+              rx="2"
+            />
+            <text
+              x="40"
+              y="1104"
+              font-size="11"
+              font-weight="700"
+              fill="#be185d"
+              letter-spacing="2"
+            >
+              PHASE 3 — THIRD-PARTY REGISTER (iFC-TRIGGERED) · S-CSCF NOTIFIES
+              ASes
+            </text>
+          </g>
+
+          <!-- S-CSCF → TAS: 3rd-party REGISTER -->
+          <g font-size="11">
+            <line
+              x1="497.5"
+              y1="1148"
+              x2="835"
+              y2="1148"
+              stroke="#be185d"
+              stroke-width="2"
+              marker-end="url(#arrow-pink)"
+            />
+            <text
+              x="666"
+              y="1140"
+              text-anchor="middle"
+              fill="#be185d"
+              font-weight="700"
+            >
+              REGISTER sip:ims_tas@TAS-host
+            </text>
+            <text
+              x="666"
+              y="1160"
+              text-anchor="middle"
+              fill="#831843"
+              font-style="italic"
+              font-size="9"
+            >
+              [body contains the original REGISTER as multipart message]
+            </text>
+          </g>
+
+          <!-- S-CSCF → IPSMGW -->
+          <g font-size="11">
+            <line
+              x1="497.5"
+              y1="1188"
+              x2="975"
+              y2="1188"
+              stroke="#be185d"
+              stroke-width="2"
+              marker-end="url(#arrow-pink)"
+            />
+            <text
+              x="736"
+              y="1180"
+              text-anchor="middle"
+              fill="#be185d"
+              font-weight="700"
+            >
+              REGISTER sip:ims_ipsmgw@ipsmgw-host
+            </text>
+            <text
+              x="736"
+              y="1200"
+              text-anchor="middle"
+              fill="#831843"
+              font-style="italic"
+              font-size="9"
+            >
+              [parallel — based on different iFC trigger]
+            </text>
+          </g>
+
+          <!-- TAS → S-CSCF: 200 OK -->
+          <g font-size="10">
+            <line
+              x1="835"
+              y1="1226"
+              x2="500"
+              y2="1226"
+              stroke="#15803d"
+              stroke-width="1.5"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="666"
+              y="1219"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              200 OK
+            </text>
+          </g>
+
+          <!-- IPSMGW → S-CSCF: 200 OK -->
+          <g font-size="10">
+            <line
+              x1="975"
+              y1="1252"
+              x2="500"
+              y2="1252"
+              stroke="#15803d"
+              stroke-width="1.5"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="736"
+              y="1245"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              200 OK
+            </text>
+          </g>
+
+          <!-- ============ PHASE 4 ============ -->
+          <g>
+            <rect
+              x="20"
+              y="1278"
+              width="1015"
+              height="32"
+              fill="#ede9fe"
+              stroke="#7c3aed"
+              stroke-width="1.5"
+              rx="2"
+            />
+            <text
+              x="40"
+              y="1299"
+              font-size="11"
+              font-weight="700"
+              fill="#7c3aed"
+              letter-spacing="2"
+            >
+              PHASE 4 — ASes REGISTER WITH HSS (Sh INTERFACE) · DOWNLOAD USER
+              DATA
+            </text>
+          </g>
+
+          <!-- TAS → HSS: PUR -->
+          <g font-size="11">
+            <line
+              x1="835"
+              y1="1340"
+              x2="640"
+              y2="1340"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="737"
+              y="1333"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              PUR (Cmd 307, Sh)
+            </text>
+            <text
+              x="737"
+              y="1352"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [Profile-Update — TAS ka assignment register karta hai]
+            </text>
+          </g>
+
+          <!-- HSS → TAS: PUA -->
+          <g font-size="11">
+            <line
+              x1="640"
+              y1="1378"
+              x2="838"
+              y2="1378"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="737"
+              y="1371"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              PUA
+            </text>
+          </g>
+
+          <!-- TAS → HSS: UDR -->
+          <g font-size="11">
+            <line
+              x1="835"
+              y1="1410"
+              x2="640"
+              y2="1410"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="737"
+              y="1403"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              UDR (Cmd 306, Sh)
+            </text>
+            <text
+              x="737"
+              y="1422"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [Pull MMTel data: CFU, CFB, CFNA, CFNR, barring, etc.]
+            </text>
+          </g>
+
+          <!-- HSS → TAS: UDA -->
+          <g font-size="11">
+            <line
+              x1="640"
+              y1="1450"
+              x2="838"
+              y2="1450"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="737"
+              y="1443"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              UDA (User-Data XML)
+            </text>
+          </g>
+
+          <!-- TAS → HSS: SNR -->
+          <g font-size="11">
+            <line
+              x1="835"
+              y1="1482"
+              x2="640"
+              y2="1482"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="737"
+              y="1475"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              SNR (Cmd 308, Sh)
+            </text>
+            <text
+              x="737"
+              y="1494"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [Subscribe to data change notifications]
+            </text>
+          </g>
+
+          <!-- HSS → TAS: SNA -->
+          <g font-size="11">
+            <line
+              x1="640"
+              y1="1522"
+              x2="838"
+              y2="1522"
+              stroke="#5b21b6"
+              stroke-width="2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="737"
+              y="1515"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              SNA
+            </text>
+          </g>
+
+          <!-- IPSMGW does similar with HSS -->
+          <g font-size="11">
+            <line
+              x1="975"
+              y1="1556"
+              x2="640"
+              y2="1556"
+              stroke="#5b21b6"
+              stroke-width="2"
+              stroke-dasharray="3,2"
+              marker-end="url(#arrow-purple)"
+            />
+            <text
+              x="807"
+              y="1548"
+              text-anchor="middle"
+              fill="#5b21b6"
+              font-weight="700"
+            >
+              IPSMGW: same Sh sequence (PUR/UDR/SNR)
+            </text>
+            <text
+              x="807"
+              y="1568"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [gets SMS-related service data — DND, SMS routing prefs]
+            </text>
+          </g>
+
+          <!-- ============ PHASE 5 ============ -->
+          <g>
+            <rect
+              x="20"
+              y="1595"
+              width="1015"
+              height="32"
+              fill="#dbeafe"
+              stroke="#1e40af"
+              stroke-width="1.5"
+              rx="2"
+            />
+            <text
+              x="40"
+              y="1616"
+              font-size="11"
+              font-weight="700"
+              fill="#1e40af"
+              letter-spacing="2"
+            >
+              PHASE 5 — AS-INITIATED SUBSCRIBE FOR REG-EVENT · NOTIFY
+            </text>
+          </g>
+
+          <!-- TAS → S-CSCF: SUBSCRIBE Event:reg -->
+          <g font-size="11">
+            <line
+              x1="835"
+              y1="1658"
+              x2="500"
+              y2="1658"
+              stroke="#1e40af"
+              stroke-width="2"
+              marker-end="url(#arrow-blue)"
+            />
+            <text
+              x="667"
+              y="1651"
+              text-anchor="middle"
+              fill="#1e40af"
+              font-weight="700"
+            >
+              SUBSCRIBE Event: reg
+            </text>
+            <text
+              x="667"
+              y="1670"
+              text-anchor="middle"
+              fill="#1e3a8a"
+              font-style="italic"
+              font-size="9"
+            >
+              [TAS/IPSMGW want to know if UE registration changes]
+            </text>
+          </g>
+
+          <!-- S-CSCF → TAS: 200 OK -->
+          <g font-size="11">
+            <line
+              x1="497.5"
+              y1="1696"
+              x2="835"
+              y2="1696"
+              stroke="#15803d"
+              stroke-width="1.5"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="666"
+              y="1689"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              200 OK (SUBSCRIBE)
+            </text>
+          </g>
+
+          <!-- S-CSCF → TAS: NOTIFY -->
+          <g font-size="11">
+            <line
+              x1="497.5"
+              y1="1726"
+              x2="835"
+              y2="1726"
+              stroke="#1e40af"
+              stroke-width="2"
+              marker-end="url(#arrow-blue)"
+            />
+            <text
+              x="666"
+              y="1719"
+              text-anchor="middle"
+              fill="#1e40af"
+              font-weight="700"
+            >
+              NOTIFY Event: reg (state=full, registration=active)
+            </text>
+          </g>
+
+          <!-- TAS → S-CSCF: 200 OK NOTIFY -->
+          <g font-size="11">
+            <line
+              x1="835"
+              y1="1756"
+              x2="500"
+              y2="1756"
+              stroke="#15803d"
+              stroke-width="1.5"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="666"
+              y="1749"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              200 OK (NOTIFY)
+            </text>
+          </g>
+
+          <!-- Parallel: TAS → P-CSCF: MESSAGE (SRVCC-info) -->
+          <g font-size="11">
+            <line
+              x1="835"
+              y1="1790"
+              x2="220"
+              y2="1790"
+              stroke="#be185d"
+              stroke-width="2"
+              marker-end="url(#arrow-pink)"
+            />
+            <text
+              x="528"
+              y="1782"
+              text-anchor="middle"
+              fill="#be185d"
+              font-weight="700"
+            >
+              MESSAGE (Content-Type: application/vnd.3gpp.SRVCC-info+xml)
+            </text>
+            <text
+              x="528"
+              y="1802"
+              text-anchor="middle"
+              fill="#831843"
+              font-style="italic"
+              font-size="9"
+            >
+              [TAS informs P-CSCF about SRVCC capability for this UE]
+            </text>
+          </g>
+
+          <!-- P-CSCF → TAS: 200 OK -->
+          <g font-size="10">
+            <line
+              x1="220"
+              y1="1830"
+              x2="835"
+              y2="1830"
+              stroke="#15803d"
+              stroke-width="1.5"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="527"
+              y="1823"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              200 OK (MESSAGE)
+            </text>
+          </g>
+
+          <!-- ============ PHASE 6 ============ -->
+          <g>
+            <rect
+              x="20"
+              y="1858"
+              width="1015"
+              height="32"
+              fill="#dbeafe"
+              stroke="#1e40af"
+              stroke-width="1.5"
+              rx="2"
+            />
+            <text
+              x="40"
+              y="1879"
+              font-size="11"
+              font-weight="700"
+              fill="#1e40af"
+              letter-spacing="2"
+            >
+              PHASE 6 — UE SUBSCRIBES TO ITS OWN REG-EVENT
+            </text>
+          </g>
+
+          <!-- UE → P-CSCF: SUBSCRIBE -->
+          <g font-size="11">
+            <line
+              x1="77.5"
+              y1="1918"
+              x2="215"
+              y2="1918"
+              stroke="#1e40af"
+              stroke-width="2"
+              marker-end="url(#arrow-blue)"
+            />
+            <text
+              x="146"
+              y="1911"
+              text-anchor="middle"
+              fill="#1e40af"
+              font-weight="700"
+            >
+              SUBSCRIBE
+            </text>
+            <text
+              x="146"
+              y="1930"
+              text-anchor="middle"
+              fill="#1e3a8a"
+              font-style="italic"
+              font-size="9"
+            >
+              [tel:+91xxx · Event: reg]
+            </text>
+          </g>
+
+          <!-- P-CSCF → S-CSCF: SUBSCRIBE -->
+          <g font-size="11">
+            <line
+              x1="217.5"
+              y1="1955"
+              x2="495"
+              y2="1955"
+              stroke="#1e40af"
+              stroke-width="2"
+              marker-end="url(#arrow-blue)"
+            />
+            <text
+              x="356"
+              y="1948"
+              text-anchor="middle"
+              fill="#1e40af"
+              font-weight="700"
+            >
+              SUBSCRIBE (routed via Service-Route)
+            </text>
+          </g>
+
+          <!-- S-CSCF → UE: 200 OK -->
+          <g font-size="11">
+            <line
+              x1="495"
+              y1="1985"
+              x2="80"
+              y2="1985"
+              stroke="#15803d"
+              stroke-width="1.5"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="287"
+              y="1978"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              200 OK (SUBSCRIBE)
+            </text>
+          </g>
+
+          <!-- S-CSCF → UE: NOTIFY -->
+          <g font-size="11">
+            <line
+              x1="495"
+              y1="2018"
+              x2="80"
+              y2="2018"
+              stroke="#1e40af"
+              stroke-width="2"
+              marker-end="url(#arrow-blue)"
+            />
+            <text
+              x="287"
+              y="2010"
+              text-anchor="middle"
+              fill="#1e40af"
+              font-weight="700"
+            >
+              NOTIFY Event: reg
+            </text>
+            <text
+              x="287"
+              y="2030"
+              text-anchor="middle"
+              fill="#1e3a8a"
+              font-style="italic"
+              font-size="9"
+            >
+              [XML body: state="full" · registration state="active" · contact
+              info]
+            </text>
+          </g>
+
+          <!-- UE → S-CSCF: 200 OK NOTIFY -->
+          <g font-size="11">
+            <line
+              x1="77.5"
+              y1="2060"
+              x2="495"
+              y2="2060"
+              stroke="#15803d"
+              stroke-width="1.5"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="286"
+              y="2053"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              200 OK (NOTIFY)
+            </text>
+          </g>
+
+          <!-- Final state -->
+          <g>
+            <rect
+              x="20"
+              y="2095"
+              width="1015"
+              height="60"
+              fill="#f0fdf4"
+              stroke="#15803d"
+              stroke-width="1.5"
+              rx="2"
+            />
+            <text
+              x="527"
+              y="2118"
+              text-anchor="middle"
+              font-size="13"
+              font-weight="700"
+              fill="#15803d"
+            >
+              REGISTRATION COMPLETE · UE READY FOR CALLS &amp; SMS
+            </text>
+            <text
+              x="527"
+              y="2138"
+              text-anchor="middle"
+              font-size="11"
+              fill="#166534"
+              font-style="italic"
+            >
+              UE is now registered with S-CSCF · TAS &amp; IPSMGW have user
+              profile · reg-event subscriptions active
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <h2><span class="num">[03]</span> Phase-Wise Detailed Walkthrough</h2>
+
+      <div class="phase" data-color="amber">
+        <div class="phase-tag">Phase 0 · Pre-Registration Setup</div>
+        <h3>UE ne LTE attach kar liya hai, ab IMS pe register karega</h3>
+        <p>
+          REGISTER message bhejne se pehle UE ne ye saari cheezein already
+          complete kar li hain: <strong>LTE attach</strong> via eNB → MME → SGW
+          → PGW. P-CSCF address PGW se PCO (Protocol Configuration Options) ke
+          through mila. UE ne <strong>DNS NAPTR query</strong> kiya
+          <code>ims.mnc053.mcc404.3gppnetwork.org</code> ke liye aur IMS APN ka
+          P-CSCF FQDN resolve kiya.
+        </p>
+        <p>
+          Capture mein REGISTER ka destination URI hai
+          <span class="uri">sip:ims.mnc053.mcc404.3gppnetwork.org</span> — yeh
+          home network ka domain hai (MCC 404 = India, MNC 053 = BSNL).
+        </p>
+      </div>
+
+      <div class="phase">
+        <div class="phase-tag">Phase 1 · First REGISTER — Auth Challenge</div>
+        <h3>
+          UE empty credentials bhejta hai · HSS se auth vector aata hai · 401
+          wapas
+        </h3>
+        <ol class="steps">
+          <li>
+            <strong>UE → P-CSCF: REGISTER</strong>
+            <span class="arrow">·</span> Authorization header mein
+            <code>nonce=""</code>, <code>response=""</code>,
+            <code>integrity-protected=no</code>. UE ka identity:
+            <code>404535130000201@ims.mnc053.mcc404.3gppnetwork.org</code>
+            (IMSI-derived IMPI). Contact URI mein
+            <code>+sip.instance="urn:gsma:imei:..."</code>,
+            <code>+g.3gpp.icsi-ref="mmtel"</code>, <code>+g.3gpp.smsip</code> —
+            UE apni capabilities advertise kar raha hai.
+          </li>
+          <li>
+            <strong>P-CSCF → I-CSCF: REGISTER</strong>
+            <span class="arrow">·</span> P-CSCF adds its own
+            <code>Via</code> header aur <code>Path</code> header (taaki future
+            requests ka path UE tak vapas pohch sake). Phir DNS resolve karke
+            I-CSCF dhundta hai.
+          </li>
+          <li>
+            <strong>I-CSCF → UE: 100 Trying</strong>
+            <span class="arrow">·</span> immediate acknowledgement.
+          </li>
+          <li>
+            <strong>I-CSCF → HSS: Diameter UAR</strong> (Cmd 300, App ID
+            16777216 = Cx) <span class="arrow">·</span> "Yeh user kaunsa S-CSCF
+            use karega? Yeh first-time hai ya re-registration?"
+          </li>
+          <li>
+            <strong>HSS → I-CSCF: UAA</strong>
+            <span class="arrow">·</span> Server-Capabilities AVP ke saath. Agar
+            user pehle se assigned hai toh S-CSCF name milta hai, warna I-CSCF
+            capabilities ke basis pe S-CSCF select karta hai.
+          </li>
+          <li>
+            <strong>I-CSCF → S-CSCF: REGISTER</strong>
+            <span class="arrow">·</span> request forward.
+          </li>
+          <li>
+            <strong>S-CSCF → HSS: Diameter MAR</strong> (Cmd 303, Cx)
+            <span class="arrow">·</span> "Mujhe authentication vector chahiye is
+            user ke liye."
+          </li>
+          <li>
+            <strong>HSS → S-CSCF: MAA</strong> <span class="arrow">·</span> AKA
+            quintet ke saath — <code>RAND, AUTN, XRES, CK, IK</code>. Yeh
+            K-secret (USIM ke andar) se HSS ne generate kiye hain.
+          </li>
+          <li>
+            <strong>S-CSCF → I-CSCF → P-CSCF → UE: 401 Unauthorized</strong>
+            <span class="arrow">·</span>
+            <code
+              >WWW-Authenticate: Digest realm="ims.mnc053...",
+              nonce="hnEv4Ex7wTPMzOSYT05wRObQfo1Jx4AAMfvTRBZthWc=",
+              algorithm=AKAv1-MD5, qop="auth", ck="...", ik="..."</code
+            >. <strong>P-CSCF</strong> 401 receive karte time CK aur IK headers
+            strip karta hai (UE ko nahi bhejta — yeh sirf P-CSCF ke liye IPSec
+            setup ke liye hote hain).
+          </li>
+        </ol>
+
+        <h4>⚠ Important — Yeh failure nahi hai</h4>
+        <p>
+          Yeh 3GPP TS 33.203 ka
+          <strong>IMS-AKA authentication mechanism</strong> hai. UE ke USIM mein
+          same K-secret hai jo HSS ke paas hai. UE <code>AUTN</code> verify
+          karta hai (network ko authenticate karta hai), aur <code>RAND</code> +
+          <code>K</code> use karke <code>RES</code> compute karta hai. Yeh RES
+          doosre REGISTER mein Authorization header ke andar bheja jayega.
+        </p>
+      </div>
+
+      <div class="phase" data-color="green">
+        <div class="phase-tag">Phase 2 · Second REGISTER — Success</div>
+        <h3>
+          UE proper credentials ke saath REGISTER bhejta hai · HSS profile + iFC
+          milta hai · 200 OK
+        </h3>
+        <ol class="steps">
+          <li>
+            <strong>UE → P-CSCF: REGISTER (with auth)</strong>
+            <span class="arrow">·</span> Ab Authorization header mein nonce
+            match karta hai aur <code>response="&lt;computed&gt;"</code> bhi
+            hai. P-CSCF check karta hai <code>integrity-protected=yes</code> —
+            matlab IPSec tunnel up hai aur message protected aaya hai.
+          </li>
+          <li>
+            <strong>P-CSCF → I-CSCF → S-CSCF</strong>
+            <span class="arrow">·</span> 100 Trying flows back. I-CSCF phir se
+            UAR karta hai (because I-CSCF stateless hai — purana state nahi
+            rakhta).
+          </li>
+          <li>
+            <strong>S-CSCF → HSS: Diameter SAR</strong> (Cmd 301, Cx)
+            <span class="arrow">·</span>
+            <code>Server-Assignment-Type: REGISTRATION</code>. "Authentication
+            successful — mujhe assign kar do is user ka."
+          </li>
+          <li>
+            <strong>HSS → S-CSCF: SAA</strong>
+            <span class="arrow">·</span> User-Data AVP mein
+            <strong>complete user profile XML</strong> aata hai — Public
+            Identities, charging info, aur sabse important:
+            <strong>Initial Filter Criteria (iFC)</strong>. iFC mein trigger
+            points hote hain (e.g., "REGISTER ke time TAS ko bhejo", "INVITE ke
+            time TAS ko bhejo for MMTel").
+          </li>
+          <li>
+            <strong>S-CSCF → I-CSCF → P-CSCF → UE: 200 OK</strong>
+            <span class="arrow">·</span> Headers include
+            <code>Service-Route</code> (S-CSCF ka URI for future requests),
+            <code>P-Associated-URI</code> (all public identities for this user),
+            <code>Expires: 600000</code> seconds (registration validity).
+          </li>
+        </ol>
+
+        <h4>iFC ka role</h4>
+        <p>
+          iFC HSS me configured hota hai per-subscriber. Capture mein S-CSCF ko
+          TAS aur IPSMGW ke trigger points mile hain — isiliye third-party
+          REGISTERs trigger huyi. Agar iFC mein USSD-AS bhi configured hota toh
+          wahaan bhi REGISTER jaati.
+        </p>
+      </div>
+
+      <div class="phase" data-color="pink">
+        <div class="phase-tag">Phase 3 · Third-Party REGISTER</div>
+        <h3>S-CSCF iFC ke basis pe TAS aur IPSMGW ko inform karta hai</h3>
+        <ol class="steps">
+          <li>
+            <strong>S-CSCF → TAS: REGISTER</strong>
+            <span class="arrow">·</span> Request-URI:
+            <span class="uri">sip:ims_tas@10.98.148.251</span>. Body mein
+            <strong>multipart MIME</strong> — original REGISTER message poora
+            wrapped hai. TAS ko user ka contact, capabilities, etc. milti hai.
+          </li>
+          <li>
+            <strong>S-CSCF → IPSMGW: REGISTER</strong>
+            <span class="arrow">·</span> Same pattern, but URI
+            <span class="uri"
+              >sip:ims_ipsmgw@ipsmgw.ims.mnc053.mcc404.3gppnetwork.org</span
+            >. iFC mein SMS-specific trigger hua tha.
+          </li>
+          <li>
+            <strong>TAS / IPSMGW → S-CSCF: 200 OK</strong>
+            <span class="arrow">·</span> dono ASes confirm karte hain ki user
+            registered hai.
+          </li>
+        </ol>
+
+        <h4>Kya body mein hota hai?</h4>
+        <p>
+          Capture mein dekha — third-party REGISTER ka body Content-Type
+          <code>multipart/mixed</code> hota hai with the original REGISTER
+          embedded. TAS apne records mein UE ka <code>Contact URI</code>,
+          <code>+sip.instance</code> (IMEI), aur capabilities store karta hai.
+          Future mein agar TAS ko UE ko reach karna ho (e.g., to deliver a
+          welcome message), toh yeh information use hoti hai.
+        </p>
+      </div>
+
+      <div class="phase" data-color="purple">
+        <div class="phase-tag">
+          Phase 4 · Sh Interface — AS pulls data from HSS
+        </div>
+        <h3>TAS aur IPSMGW HSS se subscriber data pull karte hain</h3>
+        <ol class="steps">
+          <li>
+            <strong>TAS → HSS: Diameter PUR</strong> (Cmd 307, App ID 16777217 =
+            Sh) <span class="arrow">·</span> "Main is user ke liye assigned hu —
+            HSS profile update kar do."
+          </li>
+          <li><strong>HSS → TAS: PUA</strong>.</li>
+          <li>
+            <strong>TAS → HSS: UDR</strong> (Cmd 306, Sh)
+            <span class="arrow">·</span> "Mujhe is user ki
+            <strong>MMTel service settings</strong> chahiye." Data-Reference AVP
+            mein specific data category (e.g., RepositoryData with MMTel
+            settings).
+          </li>
+          <li>
+            <strong>HSS → TAS: UDA</strong>
+            <span class="arrow">·</span> User-Data XML aata hai with: Call
+            Forwarding settings (CFU, CFB, CFNA, CFNR), Call Barring (BAIC,
+            BAOC), Call Waiting, Hold preferences, etc.
+          </li>
+          <li>
+            <strong>TAS → HSS: SNR</strong> (Cmd 308, Sh)
+            <span class="arrow">·</span> "Agar in settings mein change ho, mujhe
+            notify karna." Real-time data sync ke liye essential.
+          </li>
+          <li><strong>HSS → TAS: SNA</strong>.</li>
+          <li>
+            <strong>IPSMGW → HSS: same PUR/UDR/SNR sequence</strong>
+            <span class="arrow">·</span> different data (SMS-specific: DND
+            status, SMS routing).
+          </li>
+        </ol>
+      </div>
+
+      <div class="phase" data-color="blue">
+        <div class="phase-tag">
+          Phase 5 · Reg-Event subscriptions &amp; SRVCC info
+        </div>
+        <h3>
+          ASes apne aap reg-state subscribe karte hain · TAS SRVCC info bhejta
+          hai
+        </h3>
+        <ol class="steps">
+          <li>
+            <strong>TAS → S-CSCF: SUBSCRIBE Event: reg</strong>
+            <span class="arrow">·</span> "Agar yeh user de-register kare ya
+            re-register, mujhe pata chale." Expires=3600.
+          </li>
+          <li>
+            <strong>S-CSCF → TAS: 200 OK + NOTIFY</strong>
+            <span class="arrow">·</span> NOTIFY body mein XML:
+            <code>state="full"</code>, <code>registration state="active"</code>,
+            contact URI, expiry time.
+          </li>
+          <li><strong>TAS → S-CSCF: 200 OK (NOTIFY)</strong>.</li>
+          <li>
+            <strong>(Parallel) TAS → P-CSCF: MESSAGE</strong>
+            <span class="arrow">·</span> Content-Type:
+            <code>application/vnd.3gpp.SRVCC-info+xml</code>. Yeh P-CSCF ko
+            inform karta hai ki yeh UE SRVCC (Single Radio Voice Call
+            Continuity) capable hai — agar LTE→3G fallback hua toh kaise handle
+            karna. <strong>P-CSCF → TAS: 200 OK</strong>.
+          </li>
+          <li>
+            <strong>IPSMGW → S-CSCF: SUBSCRIBE Event: reg</strong>
+            <span class="arrow">·</span> same pattern as TAS. SMS module bhi UE
+            state track karta hai.
+          </li>
+        </ol>
+      </div>
+
+      <div class="phase" data-color="blue">
+        <div class="phase-tag">
+          Phase 6 · UE subscribes to its own reg-event
+        </div>
+        <h3>
+          UE apni khud ki registration state ki notifications subscribe karta
+          hai
+        </h3>
+        <ol class="steps">
+          <li>
+            <strong>UE → P-CSCF: SUBSCRIBE</strong>
+            <span class="arrow">·</span> Request-URI:
+            <span class="uri">tel:+918801000201</span> (apna khud ka tel-URI).
+            Event: <code>reg</code>. Expires: 600000.
+          </li>
+          <li>
+            <strong>P-CSCF → S-CSCF: SUBSCRIBE</strong>
+            <span class="arrow">·</span> Service-Route header use karke route
+            hota hai.
+          </li>
+          <li><strong>S-CSCF → UE: 200 OK</strong>.</li>
+          <li>
+            <strong>S-CSCF → UE: NOTIFY</strong>
+            <span class="arrow">·</span> XML body mein
+            <code>state="full"</code>, <code>registration state="active"</code>,
+            contact URI
+            <code>sip:+91xxx@10.220.10.251:50040;transport=udp</code>. UE ko
+            apni saari active registrations ki info milti hai.
+          </li>
+          <li><strong>UE → S-CSCF: 200 OK (NOTIFY)</strong>.</li>
+        </ol>
+
+        <h4>Yeh kyun matter karta hai?</h4>
+        <p>
+          Agar same user ka doosra device register karta hai (e.g., laptop
+          client + phone), toh UE ko us doosre registration ka notification
+          milega. Yeh multi-device awareness deta hai.
+        </p>
+      </div>
+
+      <h2><span class="num">[04]</span> Document vs Reality — Side-by-Side</h2>
+      <table class="compare">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Document/3GPP Says</th>
+            <th>Wireshark Shows ( IMS)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>I-CSCF UAR timing</td>
+            <td class="doc-cell">Once per REGISTER (cached)</td>
+            <td class="actual-cell">
+              <strong>Twice</strong> — once for each REGISTER (no-auth +
+              with-auth). I-CSCF is stateless in this deployment.
+            </td>
+          </tr>
+          <tr>
+            <td>S-CSCF assignment</td>
+            <td class="doc-cell">First REGISTER mein assign hota hai</td>
+            <td class="actual-cell">
+              <strong>Doosre REGISTER mein SAR (Cmd 301) ke baad</strong> hota
+              hai. Pehla REGISTER sirf MAR (Cmd 303) karta hai — auth vector
+              lene ke liye, profile nahi.
+            </td>
+          </tr>
+          <tr>
+            <td>Third-party REGISTER body</td>
+            <td class="doc-cell">"REGISTER with optional body"</td>
+            <td class="actual-cell">
+              <strong>multipart/mixed body</strong> with original REGISTER fully
+              embedded. Includes <code>Service-Route</code>, <code>Path</code>,
+              Contact, Authorization headers.
+            </td>
+          </tr>
+          <tr>
+            <td>Number of ASes triggered</td>
+            <td class="doc-cell">Depends on iFC</td>
+            <td class="actual-cell">
+              In this capture: <strong>TAS + IPSMGW</strong> (2 ASes). USSD-AS,
+              CAP-AS iFC mein nahi the.
+            </td>
+          </tr>
+          <tr>
+            <td>Sh interactions</td>
+            <td class="doc-cell">PUR / UDR / SNR sequence</td>
+            <td class="actual-cell">
+              Exactly as document — PUR (assign) → UDR (pull) → SNR (subscribe).
+              All Sh App ID = 16777217.
+            </td>
+          </tr>
+          <tr>
+            <td>SRVCC-info MESSAGE</td>
+            <td class="doc-cell">Optional, AS-driven</td>
+            <td class="actual-cell">
+              TAS sends to P-CSCF immediately after reg-event NOTIFY exchange.
+              P-CSCF stores SRVCC capability info for use during emergency calls
+              / LTE→2G fallback.
+            </td>
+          </tr>
+          <tr>
+            <td>UE-initiated SUBSCRIBE reg-event</td>
+            <td class="doc-cell">Optional</td>
+            <td class="actual-cell">
+              UE always sends — captured in this trace. Important for
+              multi-device scenarios.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="pullquote">
+        REGISTER ek "do baar hello bolne" jaisa hai — pehli baar challenge milta
+        hai, doosri baar success. Iske baad poore IMS ecosystem ko user ke baare
+        mein pata chal jaata hai.
+      </div>
+
+      <h2><span class="num">[05]</span> Debug Quick-Reference</h2>
+
+      <div class="debug-grid">
+        <div class="debug-card">
+          <h4>Magic Identifiers</h4>
+          <ul>
+            <li>
+              <span class="label">User IMPI:</span>
+              <code style="font-size: 10px"
+                >404535130000201@ims.mnc053.mcc404.3gppnetwork.org</code
+              >
+            </li>
+            <li>
+              <span class="label">User IMPU:</span>
+              <code style="font-size: 10px">tel:+918801000201</code>
+            </li>
+            <li>
+              <span class="label">Home domain:</span>
+              <code style="font-size: 10px"
+                >ims.mnc053.mcc404.3gppnetwork.org</code
+              >
+            </li>
+            <li>
+              <span class="label">P-CSCF port:</span> <code>6001</code> (UDP)
+            </li>
+            <li><span class="label">S-CSCF port:</span> <code>6000</code></li>
+            <li>
+              <span class="label">Algorithm:</span> <code>AKAv1-MD5</code>
+            </li>
+          </ul>
+        </div>
+
+        <div class="debug-card">
+          <h4>Failure Symptoms</h4>
+          <ul>
+            <li>
+              <span class="label">No 100 Trying:</span> P-CSCF/I-CSCF
+              unreachable · check DNS NAPTR
+            </li>
+            <li>
+              <span class="label">UAR fails:</span> User not provisioned in HSS
+              · check IMPI
+            </li>
+            <li>
+              <span class="label">MAA missing AV:</span> K/OPc wrong in HSS ·
+              USIM-HSS sync issue
+            </li>
+            <li>
+              <span class="label">No 401:</span> Maybe nonce reuse — check
+              S-CSCF state
+            </li>
+            <li>
+              <span class="label">2nd REGISTER → 401:</span>
+              <code>integrity-protected=no</code> · IPSec SA not up
+            </li>
+            <li>
+              <span class="label">SAA → no iFC:</span> User profile incomplete
+              in HSS
+            </li>
+            <li>
+              <span class="label">No 3rd-party REGISTER:</span> iFC trigger
+              points missing
+            </li>
+          </ul>
+        </div>
+
+        <div class="debug-card">
+          <h4>Wireshark Filters</h4>
+          <ul>
+            <li><code>sip.Method == "REGISTER"</code></li>
+            <li><code>sip.Status-Code == 401</code></li>
+            <li>
+              <code>diameter.applicationId == 16777216</code>
+              <span style="color: var(--muted)">(Cx)</span>
+            </li>
+            <li>
+              <code>diameter.applicationId == 16777217</code>
+              <span style="color: var(--muted)">(Sh)</span>
+            </li>
+            <li>
+              <code>diameter.cmd.code == 300</code>
+              <span style="color: var(--muted)">(UAR/UAA)</span>
+            </li>
+            <li>
+              <code>diameter.cmd.code == 303</code>
+              <span style="color: var(--muted)">(MAR/MAA)</span>
+            </li>
+            <li>
+              <code>diameter.cmd.code == 301</code>
+              <span style="color: var(--muted)">(SAR/SAA)</span>
+            </li>
+            <li><code>sip.Event == "reg"</code></li>
+          </ul>
+        </div>
+
+        <div class="debug-card">
+          <h4>Timing Benchmarks (this capture)</h4>
+          <ul>
+            <li><span class="label">REGISTER → 401:</span> ~17 ms</li>
+            <li>
+              <span class="label">REGISTER → 200 OK:</span> ~205 ms (incl. 2nd
+              attempt)
+            </li>
+            <li>
+              <span class="label">UAR/UAA round-trip:</span> ~0.6 ms (DRA load
+              OK)
+            </li>
+            <li><span class="label">MAR/MAA:</span> ~6 ms (HSS auth gen)</li>
+            <li><span class="label">SAR/SAA:</span> ~5 ms (profile fetch)</li>
+            <li><span class="label">Full reg complete:</span> ~639 ms total</li>
+            <li>Significantly slower → check HSS load, DRA queue</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>
+        <span class="num">[06]</span> Pre-Flight Checklist Before Registration
+      </h2>
+      <p>UE register nahi ho raha? In cheezo ko upstream check karo:</p>
+      <ol class="steps">
+        <li>
+          <strong>LTE attach status:</strong> UE ka EPS bearer up hai? PCO mein
+          P-CSCF address mila? <code>diag</code> logs /
+          <code>AT+CGCONTRDP</code> dekho.
+        </li>
+        <li>
+          <strong>P-CSCF discovery:</strong> UE ko sahi P-CSCF FQDN mila? Test:
+          <code>dig NAPTR ims.mnc053.mcc404.3gppnetwork.org</code>.
+        </li>
+        <li>
+          <strong>HSS provisioning:</strong> IMPI configured? K/OPc match karte
+          hain USIM se? Run <code>diameter test UAR</code> from I-CSCF.
+        </li>
+        <li>
+          <strong>iFC config:</strong> Subscriber profile mein TAS aur IPSMGW
+          trigger points hain? Without these, 3rd-party REGISTER nahi jayegi.
+        </li>
+        <li>
+          <strong>DRA health:</strong> Cx aur Sh interfaces dono up hain?
+          <code>diameterCheck</code> or DSC dashboard.
+        </li>
+        <li>
+          <strong>P-CSCF ↔ I-CSCF ↔ S-CSCF connectivity:</strong> Pod-to-pod K8s
+          network. <code>kubectl get pods -n ims</code>, then exec into P-CSCF
+          aur ping I-CSCF.
+        </li>
+        <li>
+          <strong>IPSec setup:</strong> Pehle REGISTER ke baad UE aur P-CSCF ke
+          beech IPSec SA up honi chahiye.
+          <code>integrity-protected=yes</code> doosre REGISTER mein.
+        </li>
+      </ol>
+
+      <footer>
+        IMS REGISTER Flow Reference · v1 · Wireshark-derived (P-CSCF +
+        S-CSCF/I-CSCF/TAS captures, successful registration) · For IMS debugging
+        reference only
+      </footer>
+    </div>
+  </body>
+</html>
