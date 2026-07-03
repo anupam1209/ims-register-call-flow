@@ -28,6 +28,8 @@
         --hss: #5b21b6;
         --tas: #be185d;
         --ipsmgw: #15803d;
+        --slf: #475569;
+        --pcrf: #0f766e;
         --grid: rgba(26, 26, 26, 0.06);
       }
       * {
@@ -474,6 +476,10 @@
         color: var(--tas);
         font-weight: 700;
       }
+      .diam-table .rx {
+        color: var(--pcrf);
+        font-weight: 700;
+      }
 
       /* ===== Footer ===== */
       footer {
@@ -561,6 +567,14 @@
           <span class="legend-dot" style="background: var(--ipsmgw)"></span
           ><span class="legend-text">IPSMGW</span>
         </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background: var(--slf)"></span
+          ><span class="legend-text">SLF (Dx redirect)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background: var(--pcrf)"></span
+          ><span class="legend-text">PCRF (Rx)</span>
+        </div>
       </div>
 
       <h4>Diameter Command Codes &amp; Application IDs</h4>
@@ -580,8 +594,12 @@
             <td class="cx">300</td>
             <td>UAR / UAA</td>
             <td class="cx">Cx</td>
-            <td>I-CSCF ↔ HSS</td>
-            <td>User Authorization — find assigned S-CSCF</td>
+            <td>I-CSCF ↔ SLF ↔ HSS</td>
+            <td>
+              User Authorization — find assigned S-CSCF. SLF pehle 3006
+              (DIAMETER_REDIRECT_INDICATION) ke saath HSS ka naam deta hai,
+              phir UAR HSS ko re-send hota hai
+            </td>
           </tr>
           <tr>
             <td class="cx">303</td>
@@ -598,24 +616,41 @@
             <td>Server Assignment — register user, download iFC</td>
           </tr>
           <tr>
+            <td class="rx">265</td>
+            <td>AAR / AAA</td>
+            <td class="rx">Rx</td>
+            <td>P-CSCF ↔ PCRF</td>
+            <td>
+              Rx session for the registration signalling path — subscribe to
+              bearer events. P-CSCF final 200 OK ko AAA aane tak hold karta hai
+            </td>
+          </tr>
+          <tr>
             <td class="sh">306</td>
             <td>UDR / UDA</td>
             <td class="sh">Sh</td>
-            <td>TAS ↔ HSS</td>
-            <td>User Data Request — pull MMTel settings</td>
+            <td>TAS / IPSMGW ↔ HSS</td>
+            <td>
+              User Data Request — pull MSISDN + RepositoryData (MMTEL-Services,
+              IMS-CAMEL-Services, IMS-ODB-Information, SIP-Services…)
+            </td>
           </tr>
           <tr>
             <td class="sh">307</td>
             <td>PUR / PUA</td>
             <td class="sh">Sh</td>
             <td>TAS ↔ HSS</td>
-            <td>Profile Update — register AS with HSS</td>
+            <td>
+              Sh data write — TAS/SCC-AS HSS mein STN-SR (SRVCC Session
+              Transfer Number) store karta hai. Sirf TAS bhejta hai, IPSMGW
+              nahi
+            </td>
           </tr>
           <tr>
             <td class="sh">308</td>
             <td>SNR / SNA</td>
             <td class="sh">Sh</td>
-            <td>TAS ↔ HSS</td>
+            <td>TAS / IPSMGW ↔ HSS</td>
             <td>Subscribe Notification — listen for profile changes</td>
           </tr>
         </tbody>
@@ -700,6 +735,17 @@
             >
               <path d="M 0 0 L 10 5 L 0 10 z" fill="#be185d" />
             </marker>
+            <marker
+              id="arrow-teal"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e" />
+            </marker>
           </defs>
 
           <!-- Lifeline labels (column headers) -->
@@ -768,6 +814,17 @@
             <text x="977.5" y="45" text-anchor="middle" fill="#fff">
               IPSMGW
             </text>
+            <rect
+              x="1060"
+              y="20"
+              width="115"
+              height="40"
+              rx="2"
+              fill="#0f766e"
+            />
+            <text x="1117.5" y="45" text-anchor="middle" fill="#fff">
+              PCRF
+            </text>
           </g>
 
           <!-- Lifelines (vertical) -->
@@ -784,6 +841,7 @@
             <line x1="637.5" y1="60" x2="637.5" y2="2260" />
             <line x1="837.5" y1="60" x2="837.5" y2="2260" />
             <line x1="977.5" y1="60" x2="977.5" y2="2260" />
+            <line x1="1117.5" y1="60" x2="1117.5" y2="2260" />
           </g>
 
           <!-- ============ PHASE 0 ============ -->
@@ -791,7 +849,7 @@
             <rect
               x="20"
               y="80"
-              width="1015"
+              width="1160"
               height="50"
               fill="#fef3c7"
               stroke="#b45309"
@@ -809,9 +867,9 @@
               PHASE 0 — PRE-REGISTRATION SETUP
             </text>
             <text x="40" y="121" font-size="12" fill="#1a1a1a">
-              UE LTE attach complete · P-CSCF address acquired via PCO/DHCP ·
-              P-CSCF discovery done · DNS NAPTR for
-              ims.mnc053.mcc404.3gppnetwork.org resolved
+              UE LTE attach complete · P-CSCF address acquired via PCO ·
+              P-CSCF discovery done (capture window mein koi DNS query nahi
+              dikhti — routing pre-configured hai)
             </text>
           </g>
 
@@ -820,7 +878,7 @@
             <rect
               x="20"
               y="155"
-              width="1015"
+              width="1160"
               height="32"
               fill="#fee2e2"
               stroke="#b91c1c"
@@ -903,18 +961,20 @@
             </text>
           </g>
 
-          <!-- I-CSCF → UE 100 Trying -->
+          <!-- I-CSCF → P-CSCF 100 Trying (hop-by-hop, not forwarded to UE) -->
           <g font-size="10">
             <line
               x1="355"
               y1="288"
-              x2="80"
+              x2="222"
               y2="288"
               stroke="#1a1a1a"
               stroke-width="1.5"
               marker-end="url(#arrow)"
             />
-            <text x="200" y="281" text-anchor="middle">100 Trying</text>
+            <text x="288" y="281" text-anchor="middle">
+              100 Trying (hop-by-hop — UE ko nahi)
+            </text>
           </g>
 
           <!-- I-CSCF → HSS: UAR (Cx) -->
@@ -945,7 +1005,7 @@
               font-style="italic"
               font-size="9"
             >
-              [Public-Identity, Visited-Network, App-ID 16777216]
+              [SLF pehle 3006 redirect deta hai → UAR HSS ko re-sent]
             </text>
           </g>
 
@@ -977,7 +1037,7 @@
               font-style="italic"
               font-size="9"
             >
-              [Server-Capabilities · S-CSCF candidate name]
+              [Server-Name (ya capabilities) → S-CSCF selection]
             </text>
           </g>
 
@@ -1146,7 +1206,7 @@
             <rect
               x="20"
               y="635"
-              width="1015"
+              width="1160"
               height="32"
               fill="#dcfce7"
               stroke="#15803d"
@@ -1230,18 +1290,18 @@
             </text>
           </g>
 
-          <!-- I-CSCF → 100 Trying back -->
+          <!-- I-CSCF → P-CSCF 100 Trying (hop-by-hop) -->
           <g font-size="10">
             <line
               x1="355"
               y1="772"
-              x2="80"
+              x2="222"
               y2="772"
               stroke="#1a1a1a"
               stroke-width="1.5"
               marker-end="url(#arrow)"
             />
-            <text x="200" y="765" text-anchor="middle">100 Trying</text>
+            <text x="288" y="765" text-anchor="middle">100 Trying</text>
           </g>
 
           <!-- I-CSCF → HSS: UAR (again) -->
@@ -1263,6 +1323,16 @@
               font-weight="700"
             >
               UAR (Cmd 300, Cx) · 2nd time
+            </text>
+            <text
+              x="496"
+              y="822"
+              text-anchor="middle"
+              fill="#4c1d95"
+              font-style="italic"
+              font-size="9"
+            >
+              [SLF 3006 redirect wala do-step phir se repeat hota hai]
             </text>
           </g>
 
@@ -1308,6 +1378,20 @@
             >
               REGISTER
             </text>
+          </g>
+
+          <!-- S-CSCF → I-CSCF 100 Trying -->
+          <g font-size="10">
+            <line
+              x1="495"
+              y1="897"
+              x2="360"
+              y2="897"
+              stroke="#1a1a1a"
+              stroke-width="1.5"
+              marker-end="url(#arrow)"
+            />
+            <text x="426" y="890" text-anchor="middle">100 Trying</text>
           </g>
 
           <!-- S-CSCF → HSS: SAR -->
@@ -1374,61 +1458,102 @@
             </text>
           </g>
 
-          <!-- 200 OK cascade back -->
+          <!-- 200 OK: S-CSCF → I-CSCF → P-CSCF -->
           <g font-size="11">
             <line
               x1="495"
               y1="996"
-              x2="80"
+              x2="222"
               y2="996"
               stroke="#15803d"
               stroke-width="2.5"
               marker-end="url(#arrow-green)"
             />
             <text
-              x="287"
+              x="358"
               y="989"
               text-anchor="middle"
               fill="#15803d"
               font-weight="700"
             >
-              200 OK (REGISTER) — cascaded back to UE
+              200 OK (REGISTER) — via I-CSCF
             </text>
             <text
-              x="287"
+              x="358"
               y="1008"
               text-anchor="middle"
               fill="#166534"
               font-style="italic"
               font-size="9"
             >
-              [Service-Route, P-Associated-URI, expires=600000]
+              [Service-Route, P-Associated-URI · expires=3600 granted]
             </text>
           </g>
 
-          <!-- Reg State note -->
-          <g>
-            <rect
-              x="80"
-              y="1030"
-              width="950"
-              height="32"
-              fill="#dcfce7"
-              stroke="#15803d"
-              stroke-width="1"
-              stroke-dasharray="3,2"
-              rx="2"
+          <!-- P-CSCF → PCRF: Rx AAR -->
+          <g font-size="11">
+            <line
+              x1="217.5"
+              y1="1028"
+              x2="1112"
+              y2="1028"
+              stroke="#0f766e"
+              stroke-width="2"
+              marker-end="url(#arrow-teal)"
             />
             <text
-              x="555"
-              y="1050"
+              x="665"
+              y="1021"
               text-anchor="middle"
-              font-size="10"
-              font-style="italic"
-              fill="#166534"
+              fill="#0f766e"
+              font-weight="700"
             >
-              ✓ UE registered · S-CSCF assigned · User profile aur iFC loaded.
-              Ab third-party REGISTERs trigger honge.
+              Rx AAR (Cmd 265) — signalling-path session, bearer-event
+              subscribe
+            </text>
+          </g>
+
+          <!-- PCRF → P-CSCF: Rx AAA -->
+          <g font-size="11">
+            <line
+              x1="1117.5"
+              y1="1050"
+              x2="222"
+              y2="1050"
+              stroke="#0f766e"
+              stroke-width="2"
+              marker-end="url(#arrow-teal)"
+            />
+            <text
+              x="665"
+              y="1043"
+              text-anchor="middle"
+              fill="#0f766e"
+              font-weight="700"
+            >
+              Rx AAA — P-CSCF 200 OK ko AAA milne tak hold karta hai
+            </text>
+          </g>
+
+          <!-- P-CSCF → UE: 200 OK (finally relayed) -->
+          <g font-size="11">
+            <line
+              x1="217.5"
+              y1="1070"
+              x2="80"
+              y2="1070"
+              stroke="#15803d"
+              stroke-width="2.5"
+              marker-end="url(#arrow-green)"
+            />
+            <text
+              x="148"
+              y="1063"
+              text-anchor="middle"
+              fill="#15803d"
+              font-weight="700"
+            >
+              200 OK → UE
             </text>
           </g>
 
@@ -1437,7 +1562,7 @@
             <rect
               x="20"
               y="1083"
-              width="1015"
+              width="1160"
               height="32"
               fill="#fce7f3"
               stroke="#be185d"
@@ -1485,7 +1610,7 @@
               font-style="italic"
               font-size="9"
             >
-              [body contains the original REGISTER as multipart message]
+              [multipart/mixed body: original REGISTER + uska 200 OK]
             </text>
           </g>
 
@@ -1570,7 +1695,7 @@
             <rect
               x="20"
               y="1278"
-              width="1015"
+              width="1160"
               height="32"
               fill="#ede9fe"
               stroke="#7c3aed"
@@ -1585,7 +1710,7 @@
               fill="#7c3aed"
               letter-spacing="2"
             >
-              PHASE 4 — ASes REGISTER WITH HSS (Sh INTERFACE) · DOWNLOAD USER
+              PHASE 4 — Sh INTERFACE · TAS WRITES STN-SR · ASes PULL USER
               DATA
             </text>
           </g>
@@ -1618,7 +1743,7 @@
               font-style="italic"
               font-size="9"
             >
-              [Profile-Update — TAS ka assignment register karta hai]
+              [Sh-Update: STN-SR (SRVCC transfer number) HSS mein write]
             </text>
           </g>
 
@@ -1672,7 +1797,7 @@
               font-style="italic"
               font-size="9"
             >
-              [Pull MMTel data: CFU, CFB, CFNA, CFNR, barring, etc.]
+              [MSISDN + RepositoryData: MMTel, CAMEL, ODB, SIP-Services…]
             </text>
           </g>
 
@@ -1771,7 +1896,7 @@
               fill="#5b21b6"
               font-weight="700"
             >
-              IPSMGW: same Sh sequence (PUR/UDR/SNR)
+              IPSMGW: sirf UDR + SNR (PUR nahi bhejta)
             </text>
             <text
               x="807"
@@ -1781,7 +1906,7 @@
               font-style="italic"
               font-size="9"
             >
-              [gets SMS-related service data — DND, SMS routing prefs]
+              [same RepositoryData pull — koi SMS-specific dataset nahi]
             </text>
           </g>
 
@@ -1790,7 +1915,7 @@
             <rect
               x="20"
               y="1595"
-              width="1015"
+              width="1160"
               height="32"
               fill="#dbeafe"
               stroke="#1e40af"
@@ -1805,14 +1930,15 @@
               fill="#1e40af"
               letter-spacing="2"
             >
-              PHASE 5 — AS-INITIATED SUBSCRIBE FOR REG-EVENT · NOTIFY
+              PHASE 5 — IPSMGW SUBSCRIBES TO REG-EVENT · TAS SIRF SRVCC
+              MESSAGE BHEJTA HAI
             </text>
           </g>
 
-          <!-- TAS → S-CSCF: SUBSCRIBE Event:reg -->
+          <!-- IPSMGW → S-CSCF: SUBSCRIBE Event:reg -->
           <g font-size="11">
             <line
-              x1="835"
+              x1="975"
               y1="1658"
               x2="500"
               y2="1658"
@@ -1821,39 +1947,39 @@
               marker-end="url(#arrow-blue)"
             />
             <text
-              x="667"
+              x="737"
               y="1651"
               text-anchor="middle"
               fill="#1e40af"
               font-weight="700"
             >
-              SUBSCRIBE Event: reg
+              IPSMGW → SUBSCRIBE Event: reg
             </text>
             <text
-              x="667"
+              x="737"
               y="1670"
               text-anchor="middle"
               fill="#1e3a8a"
               font-style="italic"
               font-size="9"
             >
-              [TAS/IPSMGW want to know if UE registration changes]
+              [sirf IPSMGW subscribe karta hai — TAS is capture mein nahi]
             </text>
           </g>
 
-          <!-- S-CSCF → TAS: 200 OK -->
+          <!-- S-CSCF → IPSMGW: 200 OK -->
           <g font-size="11">
             <line
               x1="497.5"
               y1="1696"
-              x2="835"
+              x2="975"
               y2="1696"
               stroke="#15803d"
               stroke-width="1.5"
               marker-end="url(#arrow-green)"
             />
             <text
-              x="666"
+              x="737"
               y="1689"
               text-anchor="middle"
               fill="#15803d"
@@ -1863,32 +1989,32 @@
             </text>
           </g>
 
-          <!-- S-CSCF → TAS: NOTIFY -->
+          <!-- S-CSCF → IPSMGW: NOTIFY -->
           <g font-size="11">
             <line
               x1="497.5"
               y1="1726"
-              x2="835"
+              x2="975"
               y2="1726"
               stroke="#1e40af"
               stroke-width="2"
               marker-end="url(#arrow-blue)"
             />
             <text
-              x="666"
+              x="737"
               y="1719"
               text-anchor="middle"
               fill="#1e40af"
               font-weight="700"
             >
-              NOTIFY Event: reg (state=full, registration=active)
+              NOTIFY Event: reg (application/reginfo+xml, active)
             </text>
           </g>
 
-          <!-- TAS → S-CSCF: 200 OK NOTIFY -->
+          <!-- IPSMGW → S-CSCF: 200 OK NOTIFY -->
           <g font-size="11">
             <line
-              x1="835"
+              x1="975"
               y1="1756"
               x2="500"
               y2="1756"
@@ -1897,7 +2023,7 @@
               marker-end="url(#arrow-green)"
             />
             <text
-              x="666"
+              x="737"
               y="1749"
               text-anchor="middle"
               fill="#15803d"
@@ -1935,7 +2061,8 @@
               font-style="italic"
               font-size="9"
             >
-              [TAS informs P-CSCF about SRVCC capability for this UE]
+              [SCC-AS ka ATU-STI push to ATCF (P-CSCF) — Sh ke turant baad,
+              UE ko 200 OK milne se bhi pehle]
             </text>
           </g>
 
@@ -1966,7 +2093,7 @@
             <rect
               x="20"
               y="1858"
-              width="1015"
+              width="1160"
               height="32"
               fill="#dbeafe"
               stroke="#1e40af"
@@ -2121,7 +2248,7 @@
             <rect
               x="20"
               y="2095"
-              width="1015"
+              width="1160"
               height="60"
               fill="#f0fdf4"
               stroke="#15803d"
@@ -2195,23 +2322,33 @@
             <strong>P-CSCF → I-CSCF: REGISTER</strong>
             <span class="arrow">·</span> P-CSCF adds its own
             <code>Via</code> header aur <code>Path</code> header (taaki future
-            requests ka path UE tak vapas pohch sake). Phir DNS resolve karke
-            I-CSCF dhundta hai.
+            requests ka path UE tak vapas pohch sake), plus
+            <code>integrity-protected=no</code>, <code>P-Visited-Network-ID</code>
+            aur SRVCC/ATCF <code>Feature-Caps</code>. Capture mein koi DNS query
+            nahi dikhti — I-CSCF address pre-configured hai.
           </li>
           <li>
-            <strong>I-CSCF → UE: 100 Trying</strong>
-            <span class="arrow">·</span> immediate acknowledgement.
+            <strong>I-CSCF → P-CSCF: 100 Trying</strong>
+            <span class="arrow">·</span> hop-by-hop acknowledgement. P-CSCF ise
+            UE ko forward <strong>nahi</strong> karta.
           </li>
           <li>
-            <strong>I-CSCF → HSS: Diameter UAR</strong> (Cmd 300, App ID
+            <strong>I-CSCF → SLF: Diameter UAR</strong> (Cmd 300, App ID
             16777216 = Cx) <span class="arrow">·</span> "Yeh user kaunsa S-CSCF
-            use karega? Yeh first-time hai ya re-registration?"
+            use karega?" SLF answer deta hai
+            <code>DIAMETER_REDIRECT_INDICATION (3006)</code> +
+            <code>Redirect-Host</code> = actual HSS.
+          </li>
+          <li>
+            <strong>I-CSCF → HSS: UAR (re-sent)</strong>
+            <span class="arrow">·</span> redirect follow karke wahi UAR ab HSS
+            ko jaata hai.
           </li>
           <li>
             <strong>HSS → I-CSCF: UAA</strong>
-            <span class="arrow">·</span> Server-Capabilities AVP ke saath. Agar
-            user pehle se assigned hai toh S-CSCF name milta hai, warna I-CSCF
-            capabilities ke basis pe S-CSCF select karta hai.
+            <span class="arrow">·</span> agar user pehle se assigned hai toh
+            <code>Server-Name</code> milta hai (re-registration case), warna
+            Server-Capabilities ke basis pe I-CSCF S-CSCF select karta hai.
           </li>
           <li>
             <strong>I-CSCF → S-CSCF: REGISTER</strong>
@@ -2236,7 +2373,10 @@
               algorithm=AKAv1-MD5, qop="auth", ck="...", ik="..."</code
             >. <strong>P-CSCF</strong> 401 receive karte time CK aur IK headers
             strip karta hai (UE ko nahi bhejta — yeh sirf P-CSCF ke liye IPSec
-            setup ke liye hote hain).
+            setup ke liye hote hain), aur UE-wale 401 mein
+            <code>Security-Server</code> header add karta hai (ipsec-3gpp
+            SPIs + protected ports) — isi negotiation ki wajah se agla REGISTER
+            naye port pe aata hai.
           </li>
         </ol>
 
@@ -2261,15 +2401,19 @@
           <li>
             <strong>UE → P-CSCF: REGISTER (with auth)</strong>
             <span class="arrow">·</span> Ab Authorization header mein nonce
-            match karta hai aur <code>response="&lt;computed&gt;"</code> bhi
-            hai. P-CSCF check karta hai <code>integrity-protected=yes</code> —
-            matlab IPSec tunnel up hai aur message protected aaya hai.
+            match karta hai, <code>response="&lt;computed&gt;"</code> hai, aur
+            <code>Security-Verify</code> (Security-Server ki echo) bhi. Request
+            negotiated protected port pe aati hai; P-CSCF forward karte waqt
+            <code>integrity-protected=yes</code> set karta hai. (Is lab capture
+            mein ESP encapsulation wire pe nahi dikhti — ports negotiate hue,
+            traffic plain TCP tha.)
           </li>
           <li>
             <strong>P-CSCF → I-CSCF → S-CSCF</strong>
-            <span class="arrow">·</span> 100 Trying flows back. I-CSCF phir se
-            UAR karta hai (because I-CSCF stateless hai — purana state nahi
-            rakhta).
+            <span class="arrow">·</span> 100 Trying flows back (hop-by-hop).
+            I-CSCF phir se UAR karta hai (because I-CSCF stateless hai — purana
+            state nahi rakhta), aur SLF-redirect wala do-step bhi repeat hota
+            hai.
           </li>
           <li>
             <strong>S-CSCF → HSS: Diameter SAR</strong> (Cmd 301, Cx)
@@ -2287,20 +2431,35 @@
             time TAS ko bhejo for MMTel").
           </li>
           <li>
-            <strong>S-CSCF → I-CSCF → P-CSCF → UE: 200 OK</strong>
+            <strong>S-CSCF → I-CSCF → P-CSCF: 200 OK</strong>
             <span class="arrow">·</span> Headers include
             <code>Service-Route</code> (S-CSCF ka URI for future requests),
-            <code>P-Associated-URI</code> (all public identities for this user),
-            <code>Expires: 600000</code> seconds (registration validity).
+            <code>P-Associated-URI</code> (tel: + sip: dono IMPUs), aur granted
+            <code>expires=3600</code> — UE ne 600000 maanga tha, network ne
+            ghata ke 1 hour kar diya.
+          </li>
+          <li>
+            <strong>P-CSCF → PCRF: Rx AAR / AAA</strong> (Cmd 265, App ID
+            16777236 = Rx) <span class="arrow">·</span> 200 OK relay karne se
+            <em>pehle</em> P-CSCF registration signalling path ke liye Rx
+            session banata hai (Specific-Action: loss/recovery/release of
+            bearer, IP-CAN change…). Capture mein 200 OK P-CSCF pe
+            <strong>~277 ms hold</strong> raha jab tak AAA nahi aa gaya.
+          </li>
+          <li>
+            <strong>P-CSCF → UE: 200 OK</strong>
+            <span class="arrow">·</span> ab UE officially registered hai.
           </li>
         </ol>
 
         <h4>iFC ka role</h4>
         <p>
-          iFC HSS me configured hota hai per-subscriber. Capture mein S-CSCF ko
-          TAS aur IPSMGW ke trigger points mile hain — isiliye third-party
-          REGISTERs trigger huyi. Agar iFC mein USSD-AS bhi configured hota toh
-          wahaan bhi REGISTER jaati.
+          iFC HSS me configured hota hai per-subscriber. Is capture mein SAA ke
+          User-Data XML mein explicit trigger-point XML nahi —
+          <code>SharedIFCSetID</code>s (4, 6, 8, 12, 16) aaye hain jinhe S-CSCF
+          apne locally-configured shared iFC sets se TAS aur IPSMGW pe map
+          karta hai. Result wahi hai: REGISTER pe dono ASes trigger hote hain.
+          Agar iFC mein USSD-AS bhi hota toh wahaan bhi REGISTER jaati.
         </p>
       </div>
 
@@ -2312,8 +2471,11 @@
             <strong>S-CSCF → TAS: REGISTER</strong>
             <span class="arrow">·</span> Request-URI:
             <span class="uri">sip:ims_tas@10.98.148.251</span>. Body mein
-            <strong>multipart MIME</strong> — original REGISTER message poora
-            wrapped hai. TAS ko user ka contact, capabilities, etc. milti hai.
+            <strong>multipart/mixed MIME</strong> — do
+            <code>message/sip</code> parts: original REGISTER <em>aur</em> uska
+            200 OK. TAS ko user ka contact, capabilities, Path/Service-Route
+            sab milta hai. (Ye REGISTERs 200 OK ke relay ke saath hi — chand
+            microseconds pehle — nikalti hain.)
           </li>
           <li>
             <strong>S-CSCF → IPSMGW: REGISTER</strong>
@@ -2324,8 +2486,11 @@
           </li>
           <li>
             <strong>TAS / IPSMGW → S-CSCF: 200 OK</strong>
-            <span class="arrow">·</span> dono ASes confirm karte hain ki user
-            registered hai.
+            <span class="arrow">·</span> dono ASes confirm karte hain — lekin
+            alag timing pe: <strong>IPSMGW turant</strong> 200 OK deta hai,
+            <strong>TAS pehle apne Sh pulls</strong> (PUR/UDR) complete karta
+            hai aur phir 200 OK bhejta hai. Yaani Phase 3 aur Phase 4 practically
+            overlap karte hain.
           </li>
         </ol>
 
@@ -2333,7 +2498,9 @@
         <p>
           Capture mein dekha — third-party REGISTER ka body Content-Type
           <code>multipart/mixed</code> hota hai with the original REGISTER
-          embedded. TAS apne records mein UE ka <code>Contact URI</code>,
+          <em>aur</em> uska final 200 OK dono embedded (do
+          <code>message/sip</code> parts). TAS apne records mein UE ka
+          <code>Contact URI</code>,
           <code>+sip.instance</code> (IMEI), aur capabilities store karta hai.
           Future mein agar TAS ko UE ko reach karna ho (e.g., to deliver a
           welcome message), toh yeh information use hoti hai.
@@ -2348,16 +2515,20 @@
         <ol class="steps">
           <li>
             <strong>TAS → HSS: Diameter PUR</strong> (Cmd 307, App ID 16777217 =
-            Sh) <span class="arrow">·</span> "Main is user ke liye assigned hu —
-            HSS profile update kar do."
+            Sh) <span class="arrow">·</span> Sh-Update — TAS/SCC-AS user ka
+            <strong>STN-SR</strong> (SRVCC Session Transfer Number,
+            Data-Reference 27) HSS mein <em>write</em> karta hai. Yeh "AS
+            registration" nahi hai — SRVCC ke liye data provisioning hai.
           </li>
           <li><strong>HSS → TAS: PUA</strong>.</li>
           <li>
             <strong>TAS → HSS: UDR</strong> (Cmd 306, Sh)
-            <span class="arrow">·</span> "Mujhe is user ki
-            <strong>MMTel service settings</strong> chahiye." Data-Reference AVP
-            mein specific data category (e.g., RepositoryData with MMTel
-            settings).
+            <span class="arrow">·</span> Data-Reference:
+            <code>MSISDN</code> + <code>RepositoryData</code>;
+            Service-Indication: <code>basic</code>,
+            <code>IMS-CAMEL-Services</code>, <code>MMTEL-Services</code>,
+            <code>IMS-ODB-Information</code>, <code>SIP-Services</code>,
+            <code>SUBS-INFO</code>.
           </li>
           <li>
             <strong>HSS → TAS: UDA</strong>
@@ -2372,9 +2543,10 @@
           </li>
           <li><strong>HSS → TAS: SNA</strong>.</li>
           <li>
-            <strong>IPSMGW → HSS: same PUR/UDR/SNR sequence</strong>
-            <span class="arrow">·</span> different data (SMS-specific: DND
-            status, SMS routing).
+            <strong>IPSMGW → HSS: sirf UDR + SNR</strong>
+            <span class="arrow">·</span> IPSMGW <strong>PUR nahi bhejta</strong>,
+            aur wahi RepositoryData categories pull karta hai — is capture mein
+            koi SMS-specific dataset nahi.
           </li>
         </ol>
       </div>
@@ -2384,34 +2556,40 @@
           Phase 5 · Reg-Event subscriptions &amp; SRVCC info
         </div>
         <h3>
-          ASes apne aap reg-state subscribe karte hain · TAS SRVCC info bhejta
-          hai
+          IPSMGW reg-state subscribe karta hai · TAS SRVCC (ATU-STI) info
+          bhejta hai
         </h3>
         <ol class="steps">
           <li>
-            <strong>TAS → S-CSCF: SUBSCRIBE Event: reg</strong>
-            <span class="arrow">·</span> "Agar yeh user de-register kare ya
-            re-register, mujhe pata chale." Expires=3600.
-          </li>
-          <li>
-            <strong>S-CSCF → TAS: 200 OK + NOTIFY</strong>
-            <span class="arrow">·</span> NOTIFY body mein XML:
-            <code>state="full"</code>, <code>registration state="active"</code>,
-            contact URI, expiry time.
-          </li>
-          <li><strong>TAS → S-CSCF: 200 OK (NOTIFY)</strong>.</li>
-          <li>
-            <strong>(Parallel) TAS → P-CSCF: MESSAGE</strong>
-            <span class="arrow">·</span> Content-Type:
-            <code>application/vnd.3gpp.SRVCC-info+xml</code>. Yeh P-CSCF ko
-            inform karta hai ki yeh UE SRVCC (Single Radio Voice Call
-            Continuity) capable hai — agar LTE→3G fallback hua toh kaise handle
-            karna. <strong>P-CSCF → TAS: 200 OK</strong>.
-          </li>
-          <li>
             <strong>IPSMGW → S-CSCF: SUBSCRIBE Event: reg</strong>
-            <span class="arrow">·</span> same pattern as TAS. SMS module bhi UE
-            state track karta hai.
+            <span class="arrow">·</span> apne third-party REGISTER ka 200 OK
+            bhejte hi. Request-URI/To: user ka IMPU
+            (<code>sip:+91…@ims…</code>). Expires=3600 (granted 3599). "Agar
+            yeh user de-register kare ya re-register, mujhe pata chale."
+          </li>
+          <li>
+            <strong>S-CSCF → IPSMGW: 200 OK + NOTIFY</strong>
+            <span class="arrow">·</span> NOTIFY body
+            <code>application/reginfo+xml</code>: <code>state="full"</code>,
+            <code>registration state="active"</code>, contact URI, expiry.
+            <strong>IPSMGW → S-CSCF: 200 OK (NOTIFY)</strong>.
+          </li>
+          <li>
+            <strong>TAS reg-event SUBSCRIBE <em>nahi</em> karta</strong>
+            <span class="arrow">·</span> is capture mein sirf do subscribers
+            hain: IPSMGW aur (Phase 6 mein) UE khud. TAS registration state
+            third-party REGISTER se hi jaan chuka hai.
+          </li>
+          <li>
+            <strong>TAS → P-CSCF: MESSAGE (direct)</strong>
+            <span class="arrow">·</span> Content-Type:
+            <code>application/vnd.3gpp.SRVCC-info+xml</code> — SCC-AS apna
+            <strong>ATU-STI</strong> aur ATCF-Path-URI, ATCF (P-CSCF) ko push
+            karta hai. Trigger: P-CSCF ne REGISTER forward karte waqt
+            <code>Feature-Caps</code> mein <code>g.3gpp.atcf-mgmt-uri</code>
+            advertise kiya tha. Timing: TAS ke Sh pulls ke turant baad — UE ko
+            200 OK milne se bhi <em>pehle</em>, kisi reg-event NOTIFY ka wait
+            nahi. <strong>P-CSCF → TAS: 200 OK</strong>.
           </li>
         </ol>
       </div>
@@ -2436,7 +2614,11 @@
             <span class="arrow">·</span> Service-Route header use karke route
             hota hai.
           </li>
-          <li><strong>S-CSCF → UE: 200 OK</strong>.</li>
+          <li>
+            <strong>S-CSCF → UE: 200 OK</strong>
+            <span class="arrow">·</span> granted <code>Expires: 3599</code> —
+            yahan bhi UE ka 600000 network ne ~1 hour pe cap kar diya.
+          </li>
           <li>
             <strong>S-CSCF → UE: NOTIFY</strong>
             <span class="arrow">·</span> XML body mein
@@ -2471,7 +2653,9 @@
             <td class="doc-cell">Once per REGISTER (cached)</td>
             <td class="actual-cell">
               <strong>Twice</strong> — once for each REGISTER (no-auth +
-              with-auth). I-CSCF is stateless in this deployment.
+              with-auth). I-CSCF is stateless in this deployment. Har UAR wire
+              pe do messages hai: SLF (3006 redirect) + HSS — total 4 UAR
+              packets.
             </td>
           </tr>
           <tr>
@@ -2487,8 +2671,9 @@
             <td>Third-party REGISTER body</td>
             <td class="doc-cell">"REGISTER with optional body"</td>
             <td class="actual-cell">
-              <strong>multipart/mixed body</strong> with original REGISTER fully
-              embedded. Includes <code>Service-Route</code>, <code>Path</code>,
+              <strong>multipart/mixed body</strong> with original REGISTER
+              <em>and its 200 OK</em> embedded (two <code>message/sip</code>
+              parts). Includes <code>Service-Route</code>, <code>Path</code>,
               Contact, Authorization headers.
             </td>
           </tr>
@@ -2504,17 +2689,19 @@
             <td>Sh interactions</td>
             <td class="doc-cell">PUR / UDR / SNR sequence</td>
             <td class="actual-cell">
-              Exactly as document — PUR (assign) → UDR (pull) → SNR (subscribe).
-              All Sh App ID = 16777217.
+              <strong>TAS:</strong> PUR (STN-SR write) → UDR → SNR.
+              <strong>IPSMGW:</strong> sirf UDR → SNR — koi PUR nahi. All Sh
+              App ID = 16777217.
             </td>
           </tr>
           <tr>
             <td>SRVCC-info MESSAGE</td>
             <td class="doc-cell">Optional, AS-driven</td>
             <td class="actual-cell">
-              TAS sends to P-CSCF immediately after reg-event NOTIFY exchange.
-              P-CSCF stores SRVCC capability info for use during emergency calls
-              / LTE→2G fallback.
+              TAS (SCC-AS) sends <strong>directly</strong> to P-CSCF right
+              after its Sh pulls — UE ko 200 OK milne se pehle, aur TAS ka koi
+              reg-event subscription hota hi nahi. Carries ATU-STI +
+              ATCF-Path-URI for the ATCF (SRVCC call transfer).
             </td>
           </tr>
           <tr>
@@ -2523,6 +2710,41 @@
             <td class="actual-cell">
               UE always sends — captured in this trace. Important for
               multi-device scenarios.
+            </td>
+          </tr>
+          <tr>
+            <td>SLF in Cx path</td>
+            <td class="doc-cell">Mentioned nahi tha</td>
+            <td class="actual-cell">
+              I-CSCF ka har UAR pehle <strong>SLF</strong> ko jaata hai → SLF
+              <code>3006 DIAMETER_REDIRECT_INDICATION</code> +
+              <code>Redirect-Host</code> (HSS) deta hai → UAR HSS ko re-sent.
+            </td>
+          </tr>
+          <tr>
+            <td>P-CSCF ↔ PCRF (Rx)</td>
+            <td class="doc-cell">Mentioned nahi tha</td>
+            <td class="actual-cell">
+              200 OK milte hi P-CSCF <strong>Rx AAR</strong> (Cmd 265) bhejta
+              hai aur AAA aane tak (~277 ms) 200 OK UE ko relay
+              <strong>nahi</strong> karta. Registration latency ka sabse bada
+              hissa yahi tha.
+            </td>
+          </tr>
+          <tr>
+            <td>Granted registration expiry</td>
+            <td class="doc-cell">Expires 600000 s</td>
+            <td class="actual-cell">
+              UE 600000 request karta hai; network <strong>3600 s</strong>
+              grant karta hai (SUBSCRIBE pe bhi 600000 → 3599 granted).
+            </td>
+          </tr>
+          <tr>
+            <td>Reg-event subscribers</td>
+            <td class="doc-cell">TAS + IPSMGW dono SUBSCRIBE karte hain</td>
+            <td class="actual-cell">
+              Sirf <strong>IPSMGW</strong> aur <strong>UE khud</strong>. TAS
+              koi reg-event SUBSCRIBE nahi bhejta is capture mein.
             </td>
           </tr>
         </tbody>
@@ -2597,6 +2819,10 @@
               <span class="label">No 3rd-party REGISTER:</span> iFC trigger
               points missing
             </li>
+            <li>
+              <span class="label">200 OK stuck at P-CSCF:</span> Rx AAR pending
+              — PCRF/DRA Rx route check
+            </li>
           </ul>
         </div>
 
@@ -2625,6 +2851,10 @@
               <code>diameter.cmd.code == 301</code>
               <span style="color: var(--muted)">(SAR/SAA)</span>
             </li>
+            <li>
+              <code>diameter.cmd.code == 265</code>
+              <span style="color: var(--muted)">(Rx AAR/AAA)</span>
+            </li>
             <li><code>sip.Event == "reg"</code></li>
           </ul>
         </div>
@@ -2634,15 +2864,19 @@
           <ul>
             <li><span class="label">REGISTER → 401:</span> ~17 ms</li>
             <li>
-              <span class="label">REGISTER → 200 OK:</span> ~205 ms (incl. 2nd
-              attempt)
+              <span class="label">REGISTER → 200 OK:</span> ~492 ms UE-visible
+              (2nd attempt + Rx wait)
             </li>
             <li>
-              <span class="label">UAR/UAA round-trip:</span> ~0.6 ms (DRA load
-              OK)
+              <span class="label">UAR/UAA:</span> SLF ~0.6 ms + HSS ~6 ms
+              (redirect ke baad)
             </li>
-            <li><span class="label">MAR/MAA:</span> ~6 ms (HSS auth gen)</li>
-            <li><span class="label">SAR/SAA:</span> ~5 ms (profile fetch)</li>
+            <li><span class="label">MAR/MAA:</span> ~5 ms (HSS auth gen)</li>
+            <li><span class="label">SAR/SAA:</span> ~1.4 ms (profile fetch)</li>
+            <li>
+              <span class="label">Rx AAR → AAA:</span> ~275 ms — 200 OK isi pe
+              ruka rahta hai
+            </li>
             <li><span class="label">Full reg complete:</span> ~639 ms total</li>
             <li>Significantly slower → check HSS load, DRA queue</li>
           </ul>
@@ -2672,7 +2906,8 @@
           trigger points hain? Without these, 3rd-party REGISTER nahi jayegi.
         </li>
         <li>
-          <strong>DRA health:</strong> Cx aur Sh interfaces dono up hain?
+          <strong>DRA health:</strong> Cx, Sh aur Rx teeno up hain? SLF
+          redirect sahi HSS pe point kar raha hai?
           <code>diameterCheck</code> or DSC dashboard.
         </li>
         <li>
@@ -2688,9 +2923,10 @@
       </ol>
 
       <footer>
-        IMS REGISTER Flow Reference · v1 · Wireshark-derived (P-CSCF +
-        S-CSCF/I-CSCF/TAS captures, successful registration) · For IMS debugging
-        reference only
+        IMS REGISTER Flow Reference · v1.1 · Wireshark-verified &amp; corrected
+        against 201_register_pcscf + 201_s_i_tas captures (12-Sep-2025,
+        successful registration — SLF, PCRF/Rx, reg-event &amp; Sh fixes) · For
+        IMS debugging reference only
       </footer>
     </div>
   </body>
